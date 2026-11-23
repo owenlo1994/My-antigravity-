@@ -14,6 +14,7 @@ import {
 import { type ChangeEvent, type FormEvent, useRef, useState } from 'react';
 import { recognizeIngredientsApi } from '../api/client';
 import {
+  INGREDIENT_SUGGESTION_GROUPS,
   QUICK_PANTRY_SUGGESTIONS,
   type AiStatus,
   type IngredientItem,
@@ -433,30 +434,77 @@ export function Step1Ingredients({
           </div>
         </form>
 
-        <div className="quick-example-row">
-          <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>快速填入例子：</span>
-          <button
-            id="btn-sample-full"
-            type="button"
-            className="quick-chip quick-chip--accent"
-            onClick={() => addParsedIngredients('雞髀肉、魚柳、雞蛋、洋蔥、菜心、番茄')}
-          >
-            雞髀肉、魚柳、雞蛋、洋蔥、菜心、番茄
-          </button>
-          <button
-            id="btn-sample-shortage"
-            type="button"
-            className="quick-chip"
-            onClick={() => {
-              onChangeIngredients([
-                { id: `ing-ex-${Date.now()}-1`, name: '雞髀肉', quantity: '2 塊' },
-                { id: `ing-ex-${Date.now()}-2`, name: '洋蔥', quantity: '1 個' },
-              ]);
-              onToast('已填入少量食材（方便測試食材不足提示）');
-            }}
-          >
-            少量測試（雞髀肉、洋蔥）
-          </button>
+        <div className="suggestion-box" aria-label="常見食材一按即選">
+          <div className="suggestion-heading">
+            <span>常見食材建議（一按即加，再按移除）</span>
+            <button
+              id="btn-sample-full"
+              type="button"
+              className="quick-chip quick-chip--accent"
+              onClick={() => addParsedIngredients('雞髀肉、魚柳、雞蛋、洋蔥、菜心、番茄')}
+            >
+              + 一鍵試用 6 樣組合
+            </button>
+          </div>
+
+          {INGREDIENT_SUGGESTION_GROUPS.map((group) => (
+            <div key={group.id} className="suggestion-group">
+              <span className="suggestion-group-label">{group.label}</span>
+              <div className="quick-example-row" style={{ marginTop: 0 }}>
+                {group.items.map((itemName) => {
+                  const existing = ingredients.find(
+                    (i) => i.name.trim().toLowerCase() === itemName.toLowerCase()
+                  );
+                  return (
+                    <button
+                      key={itemName}
+                      type="button"
+                      data-testid={`suggest-ing-${itemName}`}
+                      aria-pressed={Boolean(existing)}
+                      className={`quick-chip ${existing ? 'quick-chip--selected' : ''}`}
+                      onClick={() => {
+                        if (existing) {
+                          removeIngredient(existing.id);
+                          onToast(`已移除「${itemName}」`);
+                        } else {
+                          onChangeIngredients([
+                            ...ingredients,
+                            {
+                              id: `ing-sug-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                              name: itemName,
+                              quantity: '',
+                            },
+                          ]);
+                          onToast(`已加入「${itemName}」`);
+                        }
+                      }}
+                    >
+                      {existing ? <Check size={13} /> : <Plus size={13} />}
+                      <span>{itemName}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+
+          <div className="quick-example-row" style={{ marginTop: 10 }}>
+            <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>其他快速測試：</span>
+            <button
+              id="btn-sample-shortage"
+              type="button"
+              className="quick-chip"
+              onClick={() => {
+                onChangeIngredients([
+                  { id: `ing-ex-${Date.now()}-1`, name: '雞髀肉', quantity: '2 塊' },
+                  { id: `ing-ex-${Date.now()}-2`, name: '洋蔥', quantity: '1 個' },
+                ]);
+                onToast('已填入少量食材（方便測試食材不足提示）');
+              }}
+            >
+              少量測試（雞髀肉、洋蔥）
+            </button>
+          </div>
         </div>
       </section>
 
@@ -711,10 +759,10 @@ export function Step1Ingredients({
           </span>
         </div>
         <p className="helper-note" style={{ marginTop: 0, marginBottom: 12 }}>
-          「豉油」同「糖」預設有貨。用完記得點擊轉成「已用完」，食譜會自動提醒補買或畀你替代調味方法。
+          預設有貨：<strong>米、油、鹽、糖、豉油、薑、蒜、黑胡椒</strong>。用完只需一按切換成「已用完」，食譜會自動提醒補買或提供替代做法。
         </p>
 
-        <div className="pantry-grid">
+        <div className="pantry-grid pantry-grid--two-col">
           {pantry.map((item) => (
             <div
               key={item.id}
@@ -724,7 +772,6 @@ export function Step1Ingredients({
             >
               <div className="pantry-name">
                 <span className="pantry-name-text">{item.name}</span>
-                {item.isDefault && <span className="badge badge--neutral">預設</span>}
               </div>
 
               <div className="pantry-controls">
@@ -737,13 +784,13 @@ export function Step1Ingredients({
                 >
                   {item.inStock ? (
                     <>
-                      <Check size={14} />
+                      <Check size={13} />
                       <span>有貨</span>
                     </>
                   ) : (
                     <>
-                      <X size={14} />
-                      <span>已用完</span>
+                      <X size={13} />
+                      <span>用完</span>
                     </>
                   )}
                 </button>
@@ -752,10 +799,11 @@ export function Step1Ingredients({
                   <button
                     type="button"
                     className="btn-icon"
+                    style={{ width: 30, height: 30, minHeight: 30 }}
                     aria-label={`移除常備品 ${item.name}`}
                     onClick={() => removePantryItem(item.id)}
                   >
-                    <Trash2 size={14} />
+                    <Trash2 size={13} />
                   </button>
                 )}
               </div>
@@ -770,7 +818,7 @@ export function Step1Ingredients({
             className="text-input text-input--compact"
             value={pantryInput}
             onChange={(e) => setPantryInput(e.target.value)}
-            placeholder="加入其他常備品（如：鹽、生粉、蒜頭、蠔油）"
+            placeholder="加入其他常備品（如：生粉、蠔油、麻油、米酒）"
           />
           <button
             id="btn-add-pantry"
@@ -785,11 +833,12 @@ export function Step1Ingredients({
 
         {unusedQuickPantry.length > 0 && (
           <div className="quick-example-row">
-            <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>常見常備品：</span>
-            {unusedQuickPantry.slice(0, 6).map((name) => (
+            <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>一按補加常備品：</span>
+            {unusedQuickPantry.slice(0, 8).map((name) => (
               <button
                 key={name}
                 type="button"
+                data-testid={`suggest-pantry-${name}`}
                 className="quick-chip"
                 onClick={() => addPantryItem(name)}
               >

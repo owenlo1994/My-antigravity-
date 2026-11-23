@@ -35,12 +35,85 @@ const SLOT_LABELS = {
   soup: { 'zh-HK': '湯水', en: 'Soup', id: 'Sup', tl: 'Sabaw' },
 };
 
-const SERVINGS_LABEL = {
-  'zh-HK': '2 人份',
-  en: '2 servings',
-  id: '2 porsi',
-  tl: 'Para sa 2 tao',
+const SERVINGS_META = {
+  '1': {
+    scale: 0.55,
+    labels: { 'zh-HK': '1 人份', en: '1 serving', id: '1 porsi', tl: 'Para sa 1 tao' },
+  },
+  '2': {
+    scale: 1,
+    labels: { 'zh-HK': '2 人份', en: '2 servings', id: '2 porsi', tl: 'Para sa 2 tao' },
+  },
+  '3-4': {
+    scale: 1.75,
+    labels: { 'zh-HK': '3–4 人份', en: '3–4 servings', id: '3–4 porsi', tl: 'Para sa 3–4 tao' },
+  },
+  '5-7': {
+    scale: 2.75,
+    labels: { 'zh-HK': '5–7 人份', en: '5–7 servings', id: '5–7 porsi', tl: 'Para sa 5–7 tao' },
+  },
 };
+
+function getServingsMeta(servings) {
+  return SERVINGS_META[String(servings)] || SERVINGS_META['2'];
+}
+
+function formatScaledNum(val, unitHint) {
+  const u = (unitHint || '').toLowerCase();
+  // Grams & ml: round to clean kitchen increments (10g / 50ml)
+  if (u.includes('克') || u === 'g') {
+    return String(Math.max(50, Math.round(val / 10) * 10));
+  }
+  if (u.includes('毫升') || u === 'ml') {
+    return String(Math.max(100, Math.round(val / 50) * 50));
+  }
+  // Spoons: round to nearest 0.5
+  if (['湯匙', '茶匙', 'tbsp', 'tsp', 'sdm', 'sdt', 'kutsara', 'kutsarita'].some((k) => u.includes(k))) {
+    const rounded = Math.max(0.5, Math.round(val * 2) / 2);
+    return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+  }
+  // Discrete items (eggs, tomatoes, fillets, thighs, pieces)
+  return String(Math.max(1, Math.round(val)));
+}
+
+function scaleAmountString(rawText, scale) {
+  if (!rawText || scale === 1) return rawText;
+  let text = String(rawText);
+
+  // Handle "半個 / 半斤 / 半茶匙 / 1/2 / 1/4" fractions cleanly
+  if (scale !== 1) {
+    text = text.replace(/\b1\/2\b/g, () => {
+      const scaled = 0.5 * scale;
+      if (scaled < 0.4) return '1/4';
+      if (scaled < 0.75) return '1/2';
+      const r = Math.round(scaled * 2) / 2;
+      return Number.isInteger(r) ? String(r) : String(r);
+    });
+    text = text.replace(/\b1\/4\b/g, () => (scale >= 2.2 ? '1/2' : scale >= 1.5 ? '1/2' : '1/4'));
+    if (scale >= 1.5) {
+      text = text
+        .replace(/半斤/g, scale >= 2.5 ? '約 1 斤半' : '約 1 斤')
+        .replace(/半個/g, scale >= 2.5 ? '1.5 個' : '1 個')
+        .replace(/半茶匙/g, scale >= 2.5 ? '1.5 茶匙' : '1 茶匙');
+    } else if (scale < 0.8) {
+      text = text.replace(/半斤/g, '約 1/3 斤');
+    }
+  }
+
+  // Scale numeric values followed by known units (preserving Indonesian comma decimals)
+  return text.replace(
+    /(\d+(?:[.,]\d+)?)\s*(克|毫升|湯匙|茶匙|塊|條|隻|個|扎|瓣|片|盒|g|ml|tbsp|tsp|sdm|sdt|kutsara|kutsarita|eggs|fillets|thighs|medium|prawns|cloves|slices|bunch|head|pack|potong|fillet|butir|buah|ikat|siung|piraso|tali|butil|kubo)/gi,
+    (_full, numStr, unit) => {
+      const hasComma = numStr.includes(',');
+      const base = parseFloat(numStr.replace(',', '.'));
+      if (Number.isNaN(base)) return _full;
+      const out = formatScaledNum(base * scale, unit);
+      const formatted = hasComma ? out.replace('.', ',') : out;
+      const sep = /^[a-z]/i.test(unit) && (unit === 'g' || unit === 'ml') ? '' : ' ';
+      return `${formatted}${sep}${unit}`;
+    }
+  );
+}
 
 const HEAT_LABELS = {
   high: { 'zh-HK': '大火', en: 'High heat', id: 'Api besar', tl: 'Malakas na apoy' },
@@ -1745,6 +1818,19 @@ function buildCookingOrder({ mealType, timeBudget, dishes }) {
 export function localizeInternalMenu(internalMenu, lang = 'zh-HK') {
   const safeLang = SUPPORTED_LANGS.includes(lang) ? lang : 'zh-HK';
   const pick = (obj) => (obj && typeof obj === 'object' ? obj[safeLang] ?? obj['zh-HK'] : obj);
+  const servingsMeta = getServingsMeta(internalMenu.servings);
+  const scale = servingsMeta.scale;
+  const sLabel = servingsMeta.labels[safeLang];
+
+  const batchNote =
+    String(internalMenu.servings) === '5-7'
+      ? {
+          'zh-HK': '（5–7 人大份量貼士：肉類／魚柳建議分 2 批落鑊煎，避免一次落太多令鑊降溫出水）',
+          en: '(Tip for 5–7 servings: sear meat/fish in 2 batches so the pan stays hot and browns evenly)',
+          id: '(Tips porsi 5–7 orang: goreng daging/ikan dalam 2 tahap agar wajan tetap panas dan matang merata)',
+          tl: '(Tip para sa 5–7 tao: iprito ang karne/isda nang dalawang batch para hindi lumamig ang kawali at pantay ang luto)',
+        }[safeLang]
+      : '';
 
   return {
     menuTitle: pick(internalMenu.menuTitle),
@@ -1752,11 +1838,12 @@ export function localizeInternalMenu(internalMenu, lang = 'zh-HK') {
     mealType: internalMenu.mealType,
     timeBudget: internalMenu.timeBudget,
     estimatedTotalMinutes: internalMenu.estimatedTotalMinutes,
-    servings: internalMenu.servings,
+    servings: String(internalMenu.servings || '2'),
+    servingsLabel: sLabel,
     shortageDetected: internalMenu.shortageDetected,
     shoppingList: internalMenu.shoppingList.map((s) => ({
       item: pick(s.item),
-      amount: pick(s.amount),
+      amount: scaleAmountString(pick(s.amount), scale),
       reason: pick(s.reason),
     })),
     alternatives: internalMenu.alternatives.map((a) => ({
@@ -1768,26 +1855,30 @@ export function localizeInternalMenu(internalMenu, lang = 'zh-HK') {
       title: pick(c.title),
       detail: pick(c.detail),
     })),
-    dishes: internalMenu.dishes.map((d) => ({
-      id: d.id,
-      slot: d.slot,
-      slotLabel: pick(SLOT_LABELS[d.slot] || SLOT_LABELS.main),
-      name: pick(d.name),
-      cuisine: pick(CUISINE_NAMES[d.resolvedCuisine] || CUISINE_NAMES['廣東菜']),
-      spicy: d.spicy,
-      servingsLabel: SERVINGS_LABEL[safeLang],
-      totalMinutes: d.totalMinutes,
-      marinateOrWaitMinutes: d.marinateOrWaitMinutes,
-      summary: pick(d.summary),
-      ingredients: d.ingredients.map((ing) => ({
-        name: pick(ing.names),
-        amount: pick(ing.amounts),
-        source: ing.source,
-      })),
-      prep: d.prep[safeLang] || d.prep['zh-HK'],
-      steps: d.steps[safeLang] || d.steps['zh-HK'],
-      donenessSummary: pick(d.donenessSummary),
-    })),
+    dishes: internalMenu.dishes.map((d) => {
+      const basePrep = d.prep[safeLang] || d.prep['zh-HK'];
+      const isMain = d.slot === 'main1' || d.slot === 'main2' || d.slot === 'main';
+      return {
+        id: d.id,
+        slot: d.slot,
+        slotLabel: pick(SLOT_LABELS[d.slot] || SLOT_LABELS.main),
+        name: pick(d.name),
+        cuisine: pick(CUISINE_NAMES[d.resolvedCuisine] || CUISINE_NAMES['廣東菜']),
+        spicy: d.spicy,
+        servingsLabel: sLabel,
+        totalMinutes: d.totalMinutes,
+        marinateOrWaitMinutes: d.marinateOrWaitMinutes,
+        summary: pick(d.summary),
+        ingredients: d.ingredients.map((ing) => ({
+          name: pick(ing.names),
+          amount: ing.isUserQty ? pick(ing.amounts) : scaleAmountString(pick(ing.amounts), scale),
+          source: ing.source,
+        })),
+        prep: isMain && batchNote ? [...basePrep, batchNote] : basePrep,
+        steps: d.steps[safeLang] || d.steps['zh-HK'],
+        donenessSummary: pick(d.donenessSummary),
+      };
+    }),
     mode: internalMenu.mode,
     provider: internalMenu.provider,
     model: internalMenu.model,
@@ -1806,7 +1897,11 @@ export function generateDemoMenuPlan(payload) {
     mealType = '3_1',
     dishSpecs = [],
     timeBudget = 30,
+    servings = '2',
   } = payload;
+
+  const safeServings = ['1', '2', '3-4', '5-7'].includes(String(servings)) ? String(servings) : '2';
+  const servingsMeta = getServingsMeta(safeServings);
 
   // 1. Classify user ingredients
   const classified = rawIngredients
@@ -1836,11 +1931,15 @@ export function generateDemoMenuPlan(payload) {
   const tomatoes = classified.filter((i) => i.key === 'tomato');
   const rootVegs = classified.filter((i) => i.key === 'potato');
 
-  // 2. Check pantry staples
-  const soyStatus = getPantryStatus(pantry, ['豉油', '生抽', '醬油', 'soy']);
+  // 2. Check all 8 default pantry staples (米、油、鹽、糖、豉油、薑、蒜、黑胡椒)
+  const riceStatus = getPantryStatus(pantry, ['米', '白米', '絲苗米', 'rice']);
+  const oilStatus = getPantryStatus(pantry, ['油', '食油', '煮食油', 'oil']);
+  const saltStatus = getPantryStatus(pantry, ['鹽', '幼鹽', 'salt']);
   const sugarStatus = getPantryStatus(pantry, ['糖', '砂糖', 'sugar']);
-  const garlicStatus = getPantryStatus(pantry, ['蒜頭', '蒜', 'garlic']);
+  const soyStatus = getPantryStatus(pantry, ['豉油', '生抽', '醬油', 'soy']);
   const gingerStatus = getPantryStatus(pantry, ['薑', '姜', 'ginger']);
+  const garlicStatus = getPantryStatus(pantry, ['蒜', '蒜頭', 'garlic']);
+  const pepperStatus = getPantryStatus(pantry, ['黑胡椒', '黑椒', 'black pepper']);
 
   const shoppingList = [];
   const alternatives = [];
@@ -2169,7 +2268,7 @@ export function generateDemoMenuPlan(payload) {
     dishes.push(mainDish, vegDish);
   }
 
-  // 3. Check if any dish requires out-of-stock pantry staples (especially 豉油 & 糖!)
+  // 3. Check out-of-stock default pantry staples (豉油、油、鹽、糖、黑胡椒)
   const anyDishMissingSoy = dishes.some((d) => d.soyMissing);
   if (anyDishMissingSoy) {
     shoppingList.unshift({
@@ -2193,16 +2292,56 @@ export function generateDemoMenuPlan(payload) {
 
     alternatives.unshift({
       title: {
-        'zh-HK': '豉油用完唔想落街買？改用「鹽＋糖＋香煎」免豉油做法',
-        en: 'Out of soy sauce? Switch to a Salt & Sugar Pan-Sear (zero shopping)',
-        id: 'Kecap asin habis? Ganti dengan bumbu Garam + Gula tanpa perlu belanja',
-        tl: 'Ubos na ang toyo? Gumamit ng Asin + Asukal (hindi na kailangang bumili)',
+        'zh-HK': '豉油用完唔想落街買？改用「鹽＋糖＋黑胡椒」香煎做法',
+        en: 'Out of soy sauce? Switch to Salt + Sugar + Black Pepper Pan-Sear (zero shopping)',
+        id: 'Kecap asin habis? Ganti dengan bumbu Garam + Gula + Lada Hitam tanpa belanja',
+        tl: 'Ubos na ang toyo? Gumamit ng Asin + Asukal + Paminta (hindi na kailangang bumili)',
       },
       description: {
-        'zh-HK': '將食譜入面嘅 1.5 湯匙豉油改為「1/2 茶匙鹽＋少許糖（如有蠔油、魚露或黑椒亦可加 1 茶匙）」醃肉，煎至金黃焦香一樣惹味好送飯！',
-        en: 'Replace each 1.5 tbsp soy sauce with 1/2 tsp salt + a pinch of sugar (plus 1 tsp oyster sauce, fish sauce, or cracked black pepper if you have it) — still golden and delicious!',
-        id: 'Ganti tiap 1,5 sdm kecap asin dengan 1/2 sdt garam + sejumput gula (boleh tambah 1 sdt saus tiram atau lada hitam jika ada) — tetap gurih dan lezat!',
-        tl: 'Palitan ang bawat 1.5 kutsarang toyo ng 1/2 kutsaritang asin + kaunting asukal (puwedeng dagdagan ng 1 kutsaritang oyster sauce o paminta kung mayroon) — masarap at malasa pa rin!',
+        'zh-HK': '將食譜入面嘅 1.5 湯匙豉油改為「1/2 茶匙鹽＋少許糖同黑胡椒（如有蠔油或魚露亦可加 1 茶匙）」醃肉，煎至金黃焦香一樣惹味好送飯！',
+        en: 'Replace each 1.5 tbsp soy sauce with 1/2 tsp salt + a pinch of sugar & cracked black pepper (plus 1 tsp oyster sauce if on hand) — still golden and delicious!',
+        id: 'Ganti tiap 1,5 sdm kecap asin dengan 1/2 sdt garam + sejumput gula & lada hitam — tetap gurih dan lezat!',
+        tl: 'Palitan ang bawat 1.5 kutsarang toyo ng 1/2 kutsaritang asin + kaunting asukal at paminta — masarap at malasa pa rin!',
+      },
+    });
+  }
+
+  if (oilStatus.found && !oilStatus.inStock) {
+    shoppingList.push({
+      item: { 'zh-HK': '煮食油（廚房常備品）', en: 'Cooking oil (pantry staple)', id: 'Minyak goreng (bumbu dapur)', tl: 'Mantika (pampalasa sa kusina)' },
+      amount: { 'zh-HK': '1 支', en: '1 bottle', id: '1 botol', tl: '1 bote' },
+      reason: {
+        'zh-HK': '你已標記「油」用完，煎炒主菜及青菜需要用到',
+        en: 'Marked out of stock — needed for pan-searing and stir-frying',
+        id: 'Ditandai habis — dibutuhkan untuk menggoreng dan menumis',
+        tl: 'Minarkahang ubos na — kailangan sa pagprito at paggisa',
+      },
+    });
+    alternatives.push({
+      title: {
+        'zh-HK': '無油緊急煮法：改用蒸／水炒／乾煎雞皮出油',
+        en: 'Out of oil? Steam, water-poach, or render natural chicken skin fat',
+        id: 'Minyak habis? Kukus, rebus, atau pakai lemak kulit ayam alami',
+        tl: 'Ubos ang mantika? Pasingawan, pakuluan, o gamitin ang natural na taba ng manok',
+      },
+      description: {
+        'zh-HK': '雞髀肉帶皮先慢火乾煎可逼出天然雞油；菜心改清水白灼、魚柳改蒸 7 分鐘同樣健康好味！',
+        en: 'Dry-sear chicken thigh skin-side down to render natural oil; poach greens in water and steam fish fillets for 7 mins.',
+        id: 'Panggang kulit paha ayam di api kecil untuk mengeluarkan minyak alami; rebus sayur dan kukus ikan 7 menit.',
+        tl: 'Iprito muna nang walang mantika ang balat ng manok para lumabas ang natural na langis; pakuluan ang gulay at i-steam ang isda nang 7 minuto.',
+      },
+    });
+  }
+
+  if (saltStatus.found && !saltStatus.inStock) {
+    shoppingList.push({
+      item: { 'zh-HK': '鹽（廚房常備品）', en: 'Salt (pantry staple)', id: 'Garam (bumbu dapur)', tl: 'Asin (pampalasa sa kusina)' },
+      amount: { 'zh-HK': '1 包', en: '1 pack', id: '1 bungkus', tl: '1 pakete' },
+      reason: {
+        'zh-HK': '你已標記「鹽」用完，滾湯同青菜調味需要用到',
+        en: 'Marked out of stock — needed for soup and vegetable seasoning',
+        id: 'Ditandai habis — dibutuhkan untuk sup dan sayur',
+        tl: 'Minarkahang ubos na — kailangan sa sabaw at gulay',
       },
     });
   }
@@ -2234,43 +2373,72 @@ export function generateDemoMenuPlan(payload) {
     });
   }
 
-  // 4. Build parallel full-meal cooking order
+  if (pepperStatus.found && !pepperStatus.inStock && dishes.some((d) => ['美國菜', '意大利菜', '其他西餐'].includes(d.resolvedCuisine))) {
+    shoppingList.push({
+      item: { 'zh-HK': '黑胡椒（廚房常備品）', en: 'Black pepper (pantry staple)', id: 'Lada hitam (bumbu dapur)', tl: 'Paminta (pampalasa sa kusina)' },
+      amount: { 'zh-HK': '1 樽', en: '1 jar', id: '1 botol', tl: '1 bote' },
+      reason: {
+        'zh-HK': '你已標記「黑胡椒」用完，西式主菜調味需要用到',
+        en: 'Marked out of stock — used for Western/American main dish seasoning',
+        id: 'Ditandai habis — digunakan untuk bumbu lauk ala Barat/Amerika',
+        tl: 'Minarkahang ubos na — kailangan sa Western/American na ulam',
+      },
+    });
+  }
+
+  // 4. Build parallel full-meal cooking order (+ gentle rice cooker cue if 米 is in stock!)
   const { estimatedTotalMinutes, order } = buildCookingOrder({
     mealType,
     timeBudget,
     dishes,
   });
 
+  if (riceStatus.inStock && order.length > 0) {
+    order[0] = {
+      ...order[0],
+      detail: {
+        'zh-HK': `（如需配白飯，第一步先洗米落電飯煲撳掣煮飯！）${order[0].detail['zh-HK']}`,
+        en: `(If serving with steamed rice, rinse rice and start the rice cooker first!) ${order[0].detail.en}`,
+        id: `(Jika disajikan dengan nasi, cuci beras dan nyalakan rice cooker dulu!) ${order[0].detail.id}`,
+        tl: `(Kung may kanin, magsaing muna sa rice cooker bago maghiwa!) ${order[0].detail.tl}`,
+      },
+    };
+  }
+
   const shortageDetected = shoppingList.length > 0;
+  const sZh = servingsMeta.labels['zh-HK'];
+  const sEn = servingsMeta.labels.en;
+  const sId = servingsMeta.labels.id;
+  const sTl = servingsMeta.labels.tl;
 
   const menuTitle =
     mealType === '3_1'
       ? {
-          'zh-HK': `今晚三餸一湯・${estimatedTotalMinutes} 分鐘開飯餐單`,
-          en: `Tonight's 3-Dish + Soup Dinner · Ready in ${estimatedTotalMinutes} mins`,
-          id: `Menu Makan Malam 3 Lauk + 1 Sup · Siap ${estimatedTotalMinutes} Menit`,
-          tl: `Hapunan Ngayong Gabi: 3 Ulam + 1 Sabaw · Handa sa ${estimatedTotalMinutes} Minuto`,
+          'zh-HK': `今晚三餸一湯（${sZh}）・${estimatedTotalMinutes} 分鐘開飯`,
+          en: `Tonight's 3-Dish + Soup (${sEn}) · ${estimatedTotalMinutes} mins`,
+          id: `Menu 3 Lauk + 1 Sup (${sId}) · ${estimatedTotalMinutes} Menit`,
+          tl: `Hapunan: 3 Ulam + 1 Sabaw (${sTl}) · ${estimatedTotalMinutes} Minuto`,
         }
       : {
-          'zh-HK': `今晚兩個餸・${estimatedTotalMinutes} 分鐘輕盈家常餐`,
-          en: `Tonight's 2-Dish Home Dinner · Ready in ${estimatedTotalMinutes} mins`,
-          id: `Menu Makan Malam 2 Lauk · Siap ${estimatedTotalMinutes} Menit`,
-          tl: `Hapunan Ngayong Gabi: 2 Ulam · Handa sa ${estimatedTotalMinutes} Minuto`,
+          'zh-HK': `今晚兩個餸（${sZh}）・${estimatedTotalMinutes} 分鐘輕盈晚餐`,
+          en: `Tonight's 2-Dish Dinner (${sEn}) · ${estimatedTotalMinutes} mins`,
+          id: `Menu 2 Lauk (${sId}) · ${estimatedTotalMinutes} Menit`,
+          tl: `Hapunan: 2 Ulam (${sTl}) · ${estimatedTotalMinutes} Minuto`,
         };
 
   const summary = {
     'zh-HK': shortageDetected
-      ? `已按屋企現有食材同你揀嘅菜系編排 2 人份餐單，預估新手全餐約 ${estimatedTotalMinutes} 分鐘（上限 ${timeBudget} 分鐘內）。下面已列明需補買項目及免出街替代方案。`
-      : `全部用屋企已有食材同有貨常備品就煮得到！2 人份新手友善編排，連醃製同滾湯全餐約 ${estimatedTotalMinutes} 分鐘上枱（嚴守 ${timeBudget} 分鐘上限）。`,
+      ? `已按屋企現有食材同你揀嘅菜系編排 ${sZh} 餐單，預估新手全餐約 ${estimatedTotalMinutes} 分鐘（上限 ${timeBudget} 分鐘內）。下面已列明需補買項目及免出街替代方案。`
+      : `全部用屋企已有食材同有貨常備品就煮得到！${sZh} 新手友善編排，連醃製同滾湯全餐約 ${estimatedTotalMinutes} 分鐘上枱（嚴守 ${timeBudget} 分鐘上限）。`,
     en: shortageDetected
-      ? `Tailored 2-serving dinner plan estimated at ${estimatedTotalMinutes} mins (within your ${timeBudget}-min limit). Missing items and zero-shopping swaps are highlighted below.`
-      : `100% cookable with your ingredients and in-stock pantry staples! Beginner-friendly 2-serving plan finishes in ~${estimatedTotalMinutes} mins (within your ${timeBudget}-min budget).`,
+      ? `Tailored ${sEn} dinner plan estimated at ${estimatedTotalMinutes} mins (within your ${timeBudget}-min limit). Missing items and zero-shopping swaps are highlighted below.`
+      : `100% cookable with your ingredients and in-stock pantry staples! Beginner-friendly ${sEn} plan finishes in ~${estimatedTotalMinutes} mins (within your ${timeBudget}-min budget).`,
     id: shortageDetected
-      ? `Menu 2 porsi disesuaikan dengan bahan dan selera Anda, estimasi selesai ${estimatedTotalMinutes} menit (dalam batas ${timeBudget} menit). Daftar belanja tambahan dan alternatif tersedia di bawah.`
-      : `Semua bisa dimasak dengan bahan dan bumbu yang sudah ada di rumah! Rencana 2 porsi ramah pemula selesai dalam ~${estimatedTotalMinutes} menit (batas ${timeBudget} menit).`,
+      ? `Menu ${sId} disesuaikan dengan bahan dan selera Anda, estimasi selesai ${estimatedTotalMinutes} menit (dalam batas ${timeBudget} menit). Daftar belanja tambahan dan alternatif tersedia di bawah.`
+      : `Semua bisa dimasak dengan bahan dan bumbu yang sudah ada di rumah! Rencana ${sId} ramah pemula selesai dalam ~${estimatedTotalMinutes} menit (batas ${timeBudget} menit).`,
     tl: shortageDetected
-      ? `Naka-customize na hapunan para sa 2 tao, tinatayang matatapos sa ${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minutong limit). Nakalista sa ibaba ang kulang na sangkap at mga kapalit na hindi na kailangang bilhin.`
-      : `Lahat ay maluluto gamit ang mga sangkap at pampalasang nasa bahay na! Madaling sundan para sa 2 tao, tapos sa loob ng ~${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minuto).`,
+      ? `Naka-customize na hapunan (${sTl}), tinatayang matatapos sa ${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minutong limit). Nakalista sa ibaba ang kulang na sangkap at mga kapalit na hindi na kailangang bilhin.`
+      : `Lahat ay maluluto gamit ang mga sangkap at pampalasang nasa bahay na! Madaling sundan (${sTl}), tapos sa loob ng ~${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minuto).`,
   };
 
   const internalMenu = {
@@ -2279,7 +2447,7 @@ export function generateDemoMenuPlan(payload) {
     mealType,
     timeBudget,
     estimatedTotalMinutes,
-    servings: 2,
+    servings: safeServings,
     shortageDetected,
     shoppingList,
     alternatives,
@@ -2287,7 +2455,7 @@ export function generateDemoMenuPlan(payload) {
     dishes,
     mode: 'demo',
     provider: 'demo',
-    model: 'hk-culinary-demo-v1',
+    model: 'hk-culinary-demo-v2',
   };
 
   const translations = {};

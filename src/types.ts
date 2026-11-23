@@ -2,6 +2,8 @@ export type StepId = 1 | 2 | 3;
 
 export type MealType = '3_1' | '2_0';
 
+export type ServingsOption = '1' | '2' | '3-4' | '5-7';
+
 export type TimeBudget = 30 | 60 | 120;
 
 export type RecipeLanguage = 'zh-HK' | 'en' | 'id' | 'tl';
@@ -111,7 +113,8 @@ export interface MenuPlan {
   mealType: MealType;
   timeBudget: TimeBudget;
   estimatedTotalMinutes: number;
-  servings: number;
+  servings: ServingsOption;
+  servingsLabel: string;
   shortageDetected: boolean;
   shoppingList: ShoppingItem[];
   alternatives: AlternativeIdea[];
@@ -147,6 +150,18 @@ export const CUISINE_OPTIONS: CuisineOption[] = [
   '美國菜',
   '其他西餐',
   '由食材決定',
+];
+
+export const SERVINGS_OPTIONS: {
+  value: ServingsOption;
+  label: string;
+  hint: string;
+  isDefault?: boolean;
+}[] = [
+  { value: '1', label: '1 人份', hint: '獨食剛剛好' },
+  { value: '2', label: '2 人份', hint: '預設・二人晚餐', isDefault: true },
+  { value: '3-4', label: '3–4 人份', hint: '小家庭份量' },
+  { value: '5-7', label: '5–7 人份', hint: '多人聚餐／大戶' },
 ];
 
 export const TIME_OPTIONS: {
@@ -186,22 +201,59 @@ export const RECIPE_LANGUAGES: {
   { code: 'tl', label: 'Filipino (Tagalog)', shortLabel: 'Filipino' },
 ];
 
+/**
+ * v2 default in-stock kitchen pantry staples:
+ * 米，油，鹽，糖，豉油，薑，蒜，黑胡椒
+ */
 export const DEFAULT_PANTRY: PantryItem[] = [
-  { id: 'pantry-soy', name: '豉油', inStock: true, isDefault: true },
+  { id: 'pantry-rice', name: '米', inStock: true, isDefault: true },
+  { id: 'pantry-oil', name: '油', inStock: true, isDefault: true },
+  { id: 'pantry-salt', name: '鹽', inStock: true, isDefault: true },
   { id: 'pantry-sugar', name: '糖', inStock: true, isDefault: true },
+  { id: 'pantry-soy', name: '豉油', inStock: true, isDefault: true },
+  { id: 'pantry-ginger', name: '薑', inStock: true, isDefault: true },
+  { id: 'pantry-garlic', name: '蒜', inStock: true, isDefault: true },
+  { id: 'pantry-black-pepper', name: '黑胡椒', inStock: true, isDefault: true },
 ];
 
 export const QUICK_PANTRY_SUGGESTIONS: string[] = [
-  '鹽',
-  '食油',
-  '蒜頭',
-  '薑',
   '生粉',
   '蠔油',
-  '胡椒粉',
   '麻油',
+  '老抽',
   '米酒',
+  '白胡椒粉',
+  '雞粉',
+  '豆瓣醬',
+  '魚露',
   '辣椒油',
+  '茄汁',
+  '牛油',
+];
+
+/**
+ * Categorized one-tap ingredient suggestion chips for Step 1
+ */
+export const INGREDIENT_SUGGESTION_GROUPS: {
+  id: string;
+  label: string;
+  items: string[];
+}[] = [
+  {
+    id: 'meat-seafood',
+    label: '肉類／海鮮',
+    items: ['雞髀肉', '魚柳', '牛肉', '豬肉', '蝦仁', '雞翼', '排骨', '三文魚'],
+  },
+  {
+    id: 'veg-aromatics',
+    label: '蔬菜／湯料',
+    items: ['菜心', '洋蔥', '番茄', '西蘭花', '娃娃菜', '芥蘭', '薯仔', '紅蘿蔔', '冬菇'],
+  },
+  {
+    id: 'eggs-tofu',
+    label: '蛋／豆類',
+    items: ['雞蛋', '豆腐', '腐竹'],
+  },
 ];
 
 export function createDefaultDishSpecs(mealType: MealType): DishSpec[] {

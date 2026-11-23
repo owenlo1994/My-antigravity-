@@ -79,6 +79,7 @@ app.post('/api/menu/generate', async (req, res) => {
       mealType = '3_1',
       dishSpecs = [],
       timeBudget = 30,
+      servings = '2',
     } = req.body || {};
 
     if (!['3_1', '2_0'].includes(mealType)) {
@@ -86,12 +87,16 @@ app.post('/api/menu/generate', async (req, res) => {
     }
 
     const safeBudget = [30, 60, 120].includes(Number(timeBudget)) ? Number(timeBudget) : 30;
+    const safeServings = ['1', '2', '3-4', '5-7'].includes(String(servings))
+      ? String(servings)
+      : '2';
     const payload = {
       ingredients: Array.isArray(ingredients) ? ingredients : [],
       pantry: Array.isArray(pantry) ? pantry : [],
       mealType,
       dishSpecs: Array.isArray(dishSpecs) ? dishSpecs : [],
       timeBudget: safeBudget,
+      servings: safeServings,
     };
 
     const status = getProviderStatus();

@@ -172,9 +172,9 @@ export function Step3Recipes({
                 : `${ui.totalTimePrefix}: ~${menu.estimatedTotalMinutes} ${ui.minuteUnit} (${ui.budgetPrefix} ${menu.timeBudget} ${ui.minuteUnit})`}
             </span>
           </span>
-          <span className="badge badge--neutral">
+          <span className="badge badge--neutral" data-testid="menu-servings-badge">
             <Users size={13} />
-            {menu.dishes[0]?.servingsLabel || `${menu.servings} 人份`}
+            {menu.servingsLabel || menu.dishes[0]?.servingsLabel || `${menu.servings} 人份`}
           </span>
           <span className="badge badge--neutral">
             {menu.mealType === '3_1' ? ui.meal31Label : ui.meal20Label}

@@ -5,10 +5,12 @@ import {
   Clock,
   Flame,
   Sparkles,
+  Users,
   UtensilsCrossed,
 } from 'lucide-react';
 import {
   CUISINE_OPTIONS,
+  SERVINGS_OPTIONS,
   TIME_OPTIONS,
   type CuisineOption,
   type DishSlot,
@@ -16,6 +18,7 @@ import {
   type IngredientItem,
   type MealType,
   type PantryItem,
+  type ServingsOption,
   type TimeBudget,
 } from '../types';
 
@@ -24,6 +27,8 @@ interface Step2PreferencesProps {
   pantry: PantryItem[];
   mealType: MealType;
   onChangeMealType: (next: MealType) => void;
+  servings: ServingsOption;
+  onChangeServings: (next: ServingsOption) => void;
   dishSpecs: DishSpec[];
   onChangeDishSpec: (slot: DishSlot, patch: Partial<Pick<DishSpec, 'cuisine' | 'spicy'>>) => void;
   timeBudget: TimeBudget;
@@ -39,6 +44,8 @@ export function Step2Preferences({
   pantry,
   mealType,
   onChangeMealType,
+  servings,
+  onChangeServings,
   dishSpecs,
   onChangeDishSpec,
   timeBudget,
@@ -49,6 +56,7 @@ export function Step2Preferences({
   onGenerate,
 }: Step2PreferencesProps) {
   const outOfStockPantry = pantry.filter((p) => !p.inStock);
+  const activeServingOpt = SERVINGS_OPTIONS.find((s) => s.value === servings) || SERVINGS_OPTIONS[1];
 
   return (
     <div>
@@ -56,7 +64,7 @@ export function Step2Preferences({
         <p className="page-eyebrow">第二頁・餐單偏好</p>
         <h1 className="page-title">今餐想點食？</h1>
         <p className="page-desc">
-          揀好今餐煮幾多道餸、每道菜嘅菜系同辣度，再揀你嘅時間預算，即時為你編排 2 人份家常食譜。
+          揀好今餐煮幾多道餸、幾多人食、每道菜嘅菜系同辣度，再揀你嘅時間預算，即時自動換算份量生成食譜。
         </p>
       </section>
 
@@ -90,7 +98,7 @@ export function Step2Preferences({
             <UtensilsCrossed size={19} style={{ color: 'var(--color-primary)' }} />
             餐單規格
           </h2>
-          <span className="section-meta">預設 2 人份</span>
+          <span className="section-meta">已選 {activeServingOpt.label}</span>
         </div>
 
         <div className="meal-format-grid" role="radiogroup" aria-label="餐單規格">
@@ -135,6 +143,47 @@ export function Step2Preferences({
               一道肉類或魚類主菜 ＋ 一碟菜，簡簡單單、快靚正開飯。
             </p>
           </button>
+        </div>
+      </section>
+
+      {/* 1b. Servings Selector (v2: 1人份, default 2人份, 3-4人份, 5-7人份) */}
+      <section className="surface-soft-card" aria-label="用餐人數與份量">
+        <div className="section-header">
+          <h2 className="section-title">
+            <Users size={19} style={{ color: 'var(--color-primary)' }} />
+            食譜份量
+          </h2>
+          <span className="section-meta">自動換算用料</span>
+        </div>
+        <p className="helper-note" style={{ marginTop: 0, marginBottom: 12 }}>
+          預設 2 人份，揀好人數後系統會自動按比例調整食材、調味料同湯水份量。
+        </p>
+
+        <div className="servings-grid" role="radiogroup" aria-label="食譜份量選擇">
+          {SERVINGS_OPTIONS.map((opt) => {
+            const selected = servings === opt.value;
+            return (
+              <button
+                key={opt.value}
+                id={`servings-${opt.value}`}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                className={`serving-card ${selected ? 'serving-card--selected' : ''}`}
+                onClick={() => onChangeServings(opt.value)}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                  <span className="serving-card-label">{opt.label}</span>
+                  {selected && (
+                    <span className="badge badge--coral" style={{ padding: '2px 7px', fontSize: 11 }}>
+                      <Check size={11} />
+                    </span>
+                  )}
+                </div>
+                <span className="serving-card-hint">{opt.hint}</span>
+              </button>
+            );
+          })}
         </div>
       </section>
 

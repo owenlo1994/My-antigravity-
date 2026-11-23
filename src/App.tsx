@@ -14,6 +14,7 @@ import {
   type MenuPlan,
   type PantryItem,
   type RecipeLanguage,
+  type ServingsOption,
   type StepId,
   type TimeBudget,
 } from './types';
@@ -34,6 +35,7 @@ export function App() {
 
   // Step 2 state (preserved when navigating back and forth)
   const [mealType, setMealType] = useState<MealType>('3_1');
+  const [servings, setServings] = useState<ServingsOption>('2');
   const [dishSpecsByType, setDishSpecsByType] = useState<Record<MealType, DishSpec[]>>(() => ({
     '3_1': createDefaultDishSpecs('3_1'),
     '2_0': createDefaultDishSpecs('2_0'),
@@ -117,6 +119,7 @@ export function App() {
         mealType,
         dishSpecs: currentDishSpecs,
         timeBudget,
+        servings,
       });
 
       const nextTranslations: Partial<Record<RecipeLanguage, MenuPlan>> = {
@@ -183,6 +186,8 @@ export function App() {
             pantry={pantry}
             mealType={mealType}
             onChangeMealType={setMealType}
+            servings={servings}
+            onChangeServings={setServings}
             dishSpecs={currentDishSpecs}
             onChangeDishSpec={handleChangeDishSpec}
             timeBudget={timeBudget}

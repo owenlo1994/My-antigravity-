@@ -241,7 +241,8 @@ export async function generateMenuWithAI(payload, env) {
     return null;
   }
 
-  const { ingredients, pantry, mealType, dishSpecs, timeBudget } = payload;
+  const { ingredients, pantry, mealType, dishSpecs, timeBudget, servings = '2' } = payload;
+  const servingsTextZh = `${servings.replace('-', '–')} 人份`;
 
   const inStockPantry = pantry.filter((p) => p.inStock).map((p) => p.name);
   const outOfStockPantry = pantry.filter((p) => !p.inStock).map((p) => p.name);
@@ -253,7 +254,10 @@ export async function generateMenuWithAI(payload, env) {
 
   const systemPrompt = `你係一位專為香港家庭同入廚新手設計晚餐嘅家常菜廚師。你嘅食譜必須地道、實際、易跟、時間準確，並用自然香港繁體中文書寫。`;
 
-  const userPrompt = `請根據以下資料設計今晚 2 人份家常餐單及完整食譜，嚴格輸出合法 JSON：
+  const userPrompt = `請根據以下資料設計今晚 ${servingsTextZh} 家常餐單及完整食譜，嚴格輸出合法 JSON：
+
+【目標份量】
+${servingsTextZh}（所有食材重量、調味料份量、湯水量及鍋具／分批煎炒提示都要準確配合 ${servingsTextZh}！）
 
 【屋企已有食材】
 ${ingredients.length ? ingredients.map((i) => `- ${i.name}${i.quantity ? `（${i.quantity}）` : ''}`).join('\n') : '（未提供任何食材）'}
@@ -275,11 +279,11 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
 
 請嚴格遵守以下規則：
 1. 優先使用「屋企已有食材」同「有貨常備品」。
-2. 若屋企食材或常備品不足以完成選定餐單（例如某款主菜欠肉／魚、無菜、無湯料，或者某道菜需要已標記「用完」嘅常備品如豉油）：
+2. 若屋企食材或常備品不足以完成選定餐單（例如某款主菜欠肉／魚、無菜、無湯料，或者某道菜需要已標記「用完」嘅常備品如豉油／油／鹽）：
    - 必須將 shortageDetected 設為 true。
    - 在 shoppingList 清楚列出每一樣需要補買嘅食材／調味料、份量同原因。
    - 在 alternatives 提供最少 1-2 個只用手頭現有材料做到嘅實用替代方案。
-3. 每道菜預設 2 人份（servingsLabel: "2 人份"）。
+3. 每道菜必須配合選定份量（servingsLabel: "${servingsTextZh}"）。
 4. 每道菜必須包含：
    - ingredients：每項列明 name、amount、source（"home" 代表屋企已有食材、"pantry" 代表有貨常備品、"buy" 代表需要補買）。
    - prep：具體備料同切法（點切、切幾大、點抹乾／醃幾耐）。
@@ -293,7 +297,8 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
   "mealType": "${mealType}",
   "timeBudget": ${timeBudget},
   "estimatedTotalMinutes": 28,
-  "servings": 2,
+  "servings": "${servings}",
+  "servingsLabel": "${servingsTextZh}",
   "shortageDetected": false,
   "shoppingList": [
     { "item": "食材或常備品名稱", "amount": "建議份量", "reason": "邊道菜需要／已用完原因" }
@@ -312,7 +317,7 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
       "name": "菜名",
       "cuisine": "實際菜系（如原為由食材決定，寫出最終決定嘅菜系）",
       "spicy": false,
-      "servingsLabel": "2 人份",
+      "servingsLabel": "${servingsTextZh}",
       "totalMinutes": 15,
       "marinateOrWaitMinutes": 5,
       "summary": "一句口感風味簡介",

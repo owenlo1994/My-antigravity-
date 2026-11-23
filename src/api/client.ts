@@ -7,6 +7,7 @@ import type {
   MenuPlan,
   PantryItem,
   RecipeLanguage,
+  ServingsOption,
   TimeBudget,
   VisionResponse,
 } from '../types';
@@ -43,6 +44,7 @@ export async function generateMenuApi(payload: {
   mealType: MealType;
   dishSpecs: DishSpec[];
   timeBudget: TimeBudget;
+  servings: ServingsOption;
 }): Promise<GenerateMenuResponse> {
   const res = await fetch('/api/menu/generate', {
     method: 'POST',

@@ -2,7 +2,8 @@ import { DEFAULT_PANTRY, type IngredientItem, type PantryItem } from '../types';
 
 const STORAGE_KEYS = {
   ingredients: 'hk_dinner_ingredients_v1',
-  pantry: 'hk_dinner_pantry_v1',
+  pantry: 'hk_dinner_pantry_v2',
+  pantryLegacyV1: 'hk_dinner_pantry_v1',
 };
 
 const WINDOW_NAME_PREFIX = '__HK_DINNER_STATE__:';
@@ -66,22 +67,54 @@ export function saveIngredients(items: IngredientItem[]): void {
 
 export function loadSavedPantry(): PantryItem[] {
   try {
-    const raw = readStorage(STORAGE_KEYS.pantry);
-    if (raw === null) {
-      return DEFAULT_PANTRY.map((p) => ({ ...p }));
+    const rawV2 = readStorage(STORAGE_KEYS.pantry);
+    if (rawV2 !== null) {
+      const parsed = JSON.parse(rawV2);
+      if (Array.isArray(parsed)) {
+        return parsed
+          .filter((item) => item && typeof item.name === 'string' && item.name.trim())
+          .map((item, idx) => ({
+            id: typeof item.id === 'string' ? item.id : `pantry-${Date.now()}-${idx}`,
+            name: item.name.trim(),
+            inStock: Boolean(item.inStock),
+            isDefault: Boolean(item.isDefault),
+          }));
+      }
     }
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) {
-      return DEFAULT_PANTRY.map((p) => ({ ...p }));
+
+    // One-time seamless migration from v1 pantry: keep user's saved stock states & custom items,
+    // while seeding newly added v2 defaults (米、油、鹽、薑、蒜、黑胡椒).
+    const rawV1 = readStorage(STORAGE_KEYS.pantryLegacyV1);
+    if (rawV1 !== null) {
+      const parsedV1 = JSON.parse(rawV1);
+      if (Array.isArray(parsedV1)) {
+        const v1ByName = new Map<string, PantryItem>();
+        for (const item of parsedV1) {
+          if (item && typeof item.name === 'string' && item.name.trim()) {
+            v1ByName.set(item.name.trim(), {
+              id: typeof item.id === 'string' ? item.id : `pantry-${Date.now()}`,
+              name: item.name.trim(),
+              inStock: Boolean(item.inStock),
+              isDefault: Boolean(item.isDefault),
+            });
+          }
+        }
+        const merged: PantryItem[] = DEFAULT_PANTRY.map((def) => {
+          const existing = v1ByName.get(def.name);
+          if (existing) {
+            v1ByName.delete(def.name);
+            return { ...def, inStock: existing.inStock };
+          }
+          return { ...def };
+        });
+        for (const extra of v1ByName.values()) {
+          merged.push({ ...extra, isDefault: false });
+        }
+        return merged;
+      }
     }
-    return parsed
-      .filter((item) => item && typeof item.name === 'string' && item.name.trim())
-      .map((item, idx) => ({
-        id: typeof item.id === 'string' ? item.id : `pantry-${Date.now()}-${idx}`,
-        name: item.name.trim(),
-        inStock: Boolean(item.inStock),
-        isDefault: Boolean(item.isDefault),
-      }));
+
+    return DEFAULT_PANTRY.map((p) => ({ ...p }));
   } catch {
     return DEFAULT_PANTRY.map((p) => ({ ...p }));
   }
