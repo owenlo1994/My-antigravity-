@@ -1,3 +1,7 @@
+import {
+  generateDemoMenuPlan,
+  recognizeIngredientsDemo,
+} from '../../server/culinaryEngine.mjs';
 import type {
   AiStatus,
   DishSpec,
@@ -12,17 +16,41 @@ import type {
   VisionResponse,
 } from '../types';
 
-async function handleJson<T>(res: Response): Promise<T> {
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error((data as { error?: string }).error || `請求失敗 (HTTP ${res.status})`);
+const STATIC_DEMO_STATUS: AiStatus = {
+  aiConfigured: false,
+  provider: 'demo',
+  model: 'hk-culinary-demo-v2',
+  visionAvailable: false,
+  recipeAiAvailable: false,
+  translationAiAvailable: false,
+  envVarsSupported: ['GEMINI_API_KEY', 'OPENAI_API_KEY'],
+};
+
+async function tryFetchJson<T>(url: string, init?: RequestInit): Promise<T | null> {
+  try {
+    const res = await fetch(url, init);
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) {
+      return null;
+    }
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error((data as { error?: string }).error || `請求失敗 (HTTP ${res.status})`);
+    }
+    return data as T;
+  } catch (err) {
+    if (err instanceof Error && err.message.startsWith('請求失敗')) {
+      throw err;
+    }
+    return null;
   }
-  return data as T;
 }
 
 export async function fetchAiStatus(): Promise<AiStatus> {
-  const res = await fetch('/api/status');
-  return handleJson<AiStatus>(res);
+  const remote = await tryFetchJson<AiStatus>('./api/status');
+  if (remote) return remote;
+  const rootRemote = await tryFetchJson<AiStatus>('/api/status');
+  return rootRemote || STATIC_DEMO_STATUS;
 }
 
 export async function recognizeIngredientsApi(payload: {
@@ -30,12 +58,15 @@ export async function recognizeIngredientsApi(payload: {
   mimeType: string;
   fileName: string;
 }): Promise<VisionResponse> {
-  const res = await fetch('/api/vision/recognize', {
+  const remote = await tryFetchJson<VisionResponse>('/api/vision/recognize', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  return handleJson<VisionResponse>(res);
+  if (remote) return remote;
+
+  // Automatic fallback for static hosting (e.g. GitHub Pages)
+  return recognizeIngredientsDemo({ fileName: payload.fileName });
 }
 
 export async function generateMenuApi(payload: {
@@ -46,22 +77,27 @@ export async function generateMenuApi(payload: {
   timeBudget: TimeBudget;
   servings: ServingsOption;
 }): Promise<GenerateMenuResponse> {
-  const res = await fetch('/api/menu/generate', {
+  const remote = await tryFetchJson<GenerateMenuResponse>('/api/menu/generate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  return handleJson<GenerateMenuResponse>(res);
+  if (remote) return remote;
+
+  // Automatic fallback for static hosting (e.g. GitHub Pages)
+  return generateDemoMenuPlan(payload);
 }
 
 export async function translateMenuApi(payload: {
   menu: MenuPlan;
   targetLang: RecipeLanguage;
 }): Promise<{ menu: MenuPlan }> {
-  const res = await fetch('/api/menu/translate', {
+  const remote = await tryFetchJson<{ menu: MenuPlan }>('/api/menu/translate', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  return handleJson<{ menu: MenuPlan }>(res);
+  if (remote) return remote;
+
+  return { menu: { ...payload.menu, language: payload.targetLang } };
 }
