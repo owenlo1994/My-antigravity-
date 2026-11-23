@@ -92,11 +92,11 @@ function scaleAmountString(rawText, scale) {
     text = text.replace(/\b1\/4\b/g, () => (scale >= 2.2 ? '1/2' : scale >= 1.5 ? '1/2' : '1/4'));
     if (scale >= 1.5) {
       text = text
-        .replace(/半斤/g, scale >= 2.5 ? '約 1 斤半' : '約 1 斤')
+        .replace(/約?半斤/g, scale >= 2.5 ? '約 1 斤半' : '約 1 斤')
         .replace(/半個/g, scale >= 2.5 ? '1.5 個' : '1 個')
         .replace(/半茶匙/g, scale >= 2.5 ? '1.5 茶匙' : '1 茶匙');
     } else if (scale < 0.8) {
-      text = text.replace(/半斤/g, '約 1/3 斤');
+      text = text.replace(/約?半斤/g, '約 1/3 斤');
     }
   }
 

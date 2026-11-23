@@ -35,11 +35,18 @@ function resolveEnv(env) {
   return typeof process !== 'undefined' && process.env ? process.env : {};
 }
 
+function cleanApiKey(val) {
+  return String(val || '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim();
+}
+
 export function getProviderStatus(env) {
   const e = resolveEnv(env);
   const preference = (e.AI_PROVIDER || 'auto').toLowerCase();
-  const hasGemini = Boolean(e.GEMINI_API_KEY && e.GEMINI_API_KEY.trim());
-  const hasOpenAI = Boolean(e.OPENAI_API_KEY && e.OPENAI_API_KEY.trim());
+  const hasGemini = Boolean(cleanApiKey(e.GEMINI_API_KEY));
+  const hasOpenAI = Boolean(cleanApiKey(e.OPENAI_API_KEY));
 
   let provider = 'demo';
   let model = 'hk-culinary-demo-v1';
@@ -85,7 +92,7 @@ function stripJsonCodeFences(rawText) {
 
 async function callGeminiJson({ prompt, imageBase64, mimeType, temperature = 0.3, env }) {
   const e = resolveEnv(env);
-  const apiKey = e.GEMINI_API_KEY?.trim();
+  const apiKey = cleanApiKey(e.GEMINI_API_KEY);
   const model = e.GEMINI_MODEL || 'gemini-2.5-flash';
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -113,7 +120,13 @@ async function callGeminiJson({ prompt, imageBase64, mimeType, temperature = 0.3
 
   if (!res.ok) {
     const errText = await res.text().catch(() => '');
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    if (errText.includes('API_KEY_INVALID') || res.status === 400 || res.status === 401 || res.status === 403) {
+      throw new Error('Gemini API 金鑰無效或未啟用，請檢查伺服器環境變數 GEMINI_API_KEY');
+    }
+    if (res.status === 429) {
+      throw new Error('Gemini API 請求次數已達上限，請稍後再試');
+    }
+    throw new Error(`Gemini API 錯誤 (HTTP ${res.status})`);
   }
 
   const data = await res.json();
@@ -123,7 +136,7 @@ async function callGeminiJson({ prompt, imageBase64, mimeType, temperature = 0.3
 
 async function callOpenAIJson({ systemPrompt, userPrompt, imageBase64, mimeType, temperature = 0.3, env }) {
   const e = resolveEnv(env);
-  const apiKey = e.OPENAI_API_KEY?.trim();
+  const apiKey = cleanApiKey(e.OPENAI_API_KEY);
   const model = e.OPENAI_MODEL || 'gpt-4o-mini';
 
   const userContent = [{ type: 'text', text: userPrompt }];
@@ -155,8 +168,13 @@ async function callOpenAIJson({ systemPrompt, userPrompt, imageBase64, mimeType,
   });
 
   if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`OpenAI API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+    if (res.status === 401 || res.status === 403) {
+      throw new Error('OpenAI API 金鑰無效，請檢查伺服器環境變數 OPENAI_API_KEY');
+    }
+    if (res.status === 429) {
+      throw new Error('OpenAI API 請求次數已達上限，請稍後再試');
+    }
+    throw new Error(`OpenAI API 錯誤 (HTTP ${res.status})`);
   }
 
   const data = await res.json();
