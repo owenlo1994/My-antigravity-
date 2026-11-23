@@ -1,0 +1,6 @@
+import { handleMenuGenerate } from '../../../server/apiHandlers.mjs';
+
+export async function onRequestPost(context) {
+  const body = await context.request.json().catch(() => ({}));
+  return handleMenuGenerate(body, context.env);
+}

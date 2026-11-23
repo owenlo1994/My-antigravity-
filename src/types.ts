@@ -1,0 +1,257 @@
+export type StepId = 1 | 2 | 3;
+
+export type MealType = '3_1' | '2_0';
+
+export type TimeBudget = 30 | 60 | 120;
+
+export type RecipeLanguage = 'zh-HK' | 'en' | 'id' | 'tl';
+
+export type CuisineOption =
+  | '廣東菜'
+  | '日本菜'
+  | '東南亞菜'
+  | '意大利菜'
+  | '美國菜'
+  | '其他西餐'
+  | '由食材決定';
+
+export interface IngredientItem {
+  id: string;
+  name: string;
+  quantity: string;
+  fromPhoto?: boolean;
+}
+
+export interface VisionCandidate {
+  id: string;
+  name: string;
+  quantity: string;
+  confidence: 'high' | 'medium' | 'low';
+  uncertain: boolean;
+  note: string;
+}
+
+export interface VisionResponse {
+  mode: 'live' | 'demo';
+  provider: string;
+  model: string;
+  summary: string;
+  fallbackReason?: string;
+  candidates: VisionCandidate[];
+}
+
+export interface PantryItem {
+  id: string;
+  name: string;
+  inStock: boolean;
+  isDefault?: boolean;
+}
+
+export type DishSlot = 'main1' | 'main2' | 'main' | 'veg' | 'soup';
+
+export interface DishSpec {
+  slot: DishSlot;
+  slotLabel: string;
+  slotHint: string;
+  cuisine: CuisineOption;
+  spicy: boolean;
+}
+
+export interface RecipeIngredient {
+  name: string;
+  amount: string;
+  source: 'home' | 'pantry' | 'buy';
+}
+
+export interface RecipeStep {
+  stepNumber: number;
+  instruction: string;
+  heat: string;
+  duration: string;
+  donenessCue: string;
+}
+
+export interface DishRecipe {
+  id: string;
+  slot: DishSlot;
+  slotLabel: string;
+  name: string;
+  cuisine: string;
+  spicy: boolean;
+  servingsLabel: string;
+  totalMinutes: number;
+  marinateOrWaitMinutes: number;
+  summary: string;
+  ingredients: RecipeIngredient[];
+  prep: string[];
+  steps: RecipeStep[];
+  donenessSummary: string;
+}
+
+export interface ShoppingItem {
+  item: string;
+  amount: string;
+  reason: string;
+}
+
+export interface AlternativeIdea {
+  title: string;
+  description: string;
+}
+
+export interface CookingOrderStage {
+  timeRange: string;
+  title: string;
+  detail: string;
+}
+
+export interface MenuPlan {
+  menuTitle: string;
+  summary: string;
+  mealType: MealType;
+  timeBudget: TimeBudget;
+  estimatedTotalMinutes: number;
+  servings: number;
+  shortageDetected: boolean;
+  shoppingList: ShoppingItem[];
+  alternatives: AlternativeIdea[];
+  cookingOrder: CookingOrderStage[];
+  dishes: DishRecipe[];
+  mode: 'live' | 'demo';
+  provider: string;
+  model: string;
+  language: RecipeLanguage;
+}
+
+export interface GenerateMenuResponse {
+  menu: MenuPlan;
+  translations: Partial<Record<RecipeLanguage, MenuPlan>>;
+  fallbackReason?: string;
+}
+
+export interface AiStatus {
+  aiConfigured: boolean;
+  provider: 'gemini' | 'openai' | 'demo';
+  model: string;
+  visionAvailable: boolean;
+  recipeAiAvailable: boolean;
+  translationAiAvailable: boolean;
+  envVarsSupported: string[];
+}
+
+export const CUISINE_OPTIONS: CuisineOption[] = [
+  '廣東菜',
+  '日本菜',
+  '東南亞菜',
+  '意大利菜',
+  '美國菜',
+  '其他西餐',
+  '由食材決定',
+];
+
+export const TIME_OPTIONS: {
+  value: TimeBudget;
+  label: string;
+  difficulty: string;
+  detail: string;
+}[] = [
+  {
+    value: 30,
+    label: '30 分鐘',
+    difficulty: '簡單',
+    detail: '快手醃煎／快炒配滾湯，放工即刻有得食',
+  },
+  {
+    value: 60,
+    label: '1 小時',
+    difficulty: '普通',
+    detail: '有時間醃味入味，從容煮出豐富家常菜',
+  },
+  {
+    value: 120,
+    label: '2 小時',
+    difficulty: '困難',
+    detail: '適合慢燜主菜同老火靚湯，週末慢慢歎',
+  },
+];
+
+export const RECIPE_LANGUAGES: {
+  code: RecipeLanguage;
+  label: string;
+  shortLabel: string;
+}[] = [
+  { code: 'zh-HK', label: '繁體中文', shortLabel: '繁中' },
+  { code: 'en', label: 'English', shortLabel: 'EN' },
+  { code: 'id', label: 'Bahasa Indonesia', shortLabel: 'Indo' },
+  { code: 'tl', label: 'Filipino (Tagalog)', shortLabel: 'Filipino' },
+];
+
+export const DEFAULT_PANTRY: PantryItem[] = [
+  { id: 'pantry-soy', name: '豉油', inStock: true, isDefault: true },
+  { id: 'pantry-sugar', name: '糖', inStock: true, isDefault: true },
+];
+
+export const QUICK_PANTRY_SUGGESTIONS: string[] = [
+  '鹽',
+  '食油',
+  '蒜頭',
+  '薑',
+  '生粉',
+  '蠔油',
+  '胡椒粉',
+  '麻油',
+  '米酒',
+  '辣椒油',
+];
+
+export function createDefaultDishSpecs(mealType: MealType): DishSpec[] {
+  if (mealType === '3_1') {
+    return [
+      {
+        slot: 'main1',
+        slotLabel: '主菜一',
+        slotHint: '肉類或魚類主菜',
+        cuisine: '廣東菜',
+        spicy: false,
+      },
+      {
+        slot: 'main2',
+        slotLabel: '主菜二',
+        slotHint: '另一款不同肉類或魚類',
+        cuisine: '由食材決定',
+        spicy: false,
+      },
+      {
+        slot: 'veg',
+        slotLabel: '蔬菜',
+        slotHint: '一碟青菜／配菜',
+        cuisine: '由食材決定',
+        spicy: false,
+      },
+      {
+        slot: 'soup',
+        slotLabel: '湯水',
+        slotHint: '一款家常湯水',
+        cuisine: '由食材決定',
+        spicy: false,
+      },
+    ];
+  }
+
+  return [
+    {
+      slot: 'main1',
+      slotLabel: '主菜',
+      slotHint: '一道肉類或魚類主菜',
+      cuisine: '廣東菜',
+      spicy: false,
+    },
+    {
+      slot: 'veg',
+      slotLabel: '蔬菜',
+      slotHint: '一碟青菜／配菜',
+      cuisine: '由食材決定',
+      spicy: false,
+    },
+  ];
+}
