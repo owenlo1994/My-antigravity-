@@ -30,13 +30,13 @@
    - 涵蓋**廣東菜（16 款）、日本菜（10 款）、東南亞菜（10 款）、意大利菜（9 款）、美國菜（9 款）、其他西餐（10 款）**，每款菜系均超過 5 道不同菜式
    - 支援即時搜尋、按菜系／類別／辣度篩選，點開即睇實拍圖＋3D 步驟動畫並可一按換入今晚餐單
 
-## 雲端一鍵部署（Netlify 或 Cloudflare Pages，無需下載任何檔案）
+## 雲端一鍵部署（Vercel 優先，亦支援 Netlify / Cloudflare Pages）
 
-本專案已內建完整 Serverless API（[`netlify.toml`](./netlify.toml) + [`netlify/functions/`](./netlify/functions/) 以及 [`functions/api/`](./functions/api/)）並鎖定 Node 22（`.nvmrc` / `.node-version`），推上 GitHub 後即可直接於瀏覽器部署：
+本專案已內建完整 **Vercel Serverless API**（[`vercel.json`](./vercel.json) + [`api/`](./api/)）並鎖定 Node 22（`package.json` engines / `.nvmrc`），推上 GitHub 後直接一鍵部署：
 
-- **Netlify**：登入 [app.netlify.com](https://app.netlify.com) → **Add new site → Import an existing project → GitHub** → 揀選 `owenlo1994/My-antigravity-` → 直接按 **Deploy**（自動讀取 `netlify.toml`）。
-- **Cloudflare Pages**：登入 [dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages → Create → Pages → Connect to Git** → 揀選 `owenlo1994/My-antigravity-` → Build command 填 `npm run build`、Output directory 填 `dist` → **Save and Deploy**（自動啟用 `functions/api/*`）。
-- 如需啟用真實 AI 影像辨識及即時生成，只需於 Netlify 或 Cloudflare 後台嘅 **Environment variables** 加入 `GEMINI_API_KEY`（或 `OPENAI_API_KEY`）再重新部署即可。
+- **Vercel（推薦）**：直接點選 [一鍵匯入到 Vercel（專案名 `tonight-dinner`）](https://vercel.com/new/import?s=https://github.com/owenlo1994/My-antigravity-&project-name=tonight-dinner) → 登入你的 Vercel 帳號 → 直接按 **Deploy**（自動讀取 `vercel.json` 與 `api/*`，支援全部 5 個後端 API）。
+- **Netlify / Cloudflare Pages**：仍保留 [`netlify.toml`](./netlify.toml) + [`netlify/functions/`](./netlify/functions/) 與 [`functions/api/`](./functions/api/)。
+- 如需啟用真實 AI 影像辨識及即時生成，只需於 Vercel 專案 **Settings → Environment Variables** 加入 `GEMINI_API_KEY`（或 `OPENAI_API_KEY`）再按 **Redeploy** 即可。
 
 ## 本地啟動指令
 
