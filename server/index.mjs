@@ -11,6 +11,7 @@ import {
 } from './aiProvider.mjs';
 import {
   generateDemoMenuPlan,
+  queryRecipeCatalog,
   recognizeIngredientsDemo,
   SUPPORTED_LANGS,
 } from './culinaryEngine.mjs';
@@ -28,6 +29,24 @@ app.use(express.json({ limit: '15mb' }));
 // Health & AI provider configuration status
 app.get('/api/status', (_req, res) => {
   res.json(getProviderStatus());
+});
+
+// Browsable 6-cuisine curated recipe catalog
+app.get('/api/recipes', (req, res) => {
+  try {
+    const data = queryRecipeCatalog({
+      cuisine: String(req.query.cuisine || 'all'),
+      slot: String(req.query.slot || 'all'),
+      spicy: String(req.query.spicy || 'all'),
+      q: String(req.query.q || ''),
+      lang: SUPPORTED_LANGS.includes(String(req.query.lang)) ? String(req.query.lang) : 'zh-HK',
+      servings: ['1', '2', '3-4', '5-7'].includes(String(req.query.servings)) ? String(req.query.servings) : '2',
+    });
+    res.json(data);
+  } catch (err) {
+    console.error('[recipes] Error:', err);
+    res.status(500).json({ error: '無法載入食譜庫。' });
+  }
 });
 
 // Photo ingredient recognition endpoint (Real Vision AI if key configured, clearly labeled Demo Mode otherwise)
@@ -80,6 +99,8 @@ app.post('/api/menu/generate', async (req, res) => {
       dishSpecs = [],
       timeBudget = 30,
       servings = '2',
+      excludeIds = [],
+      slotRecipeIds = {},
     } = req.body || {};
 
     if (!['3_1', '2_0'].includes(mealType)) {
@@ -97,10 +118,12 @@ app.post('/api/menu/generate', async (req, res) => {
       dishSpecs: Array.isArray(dishSpecs) ? dishSpecs : [],
       timeBudget: safeBudget,
       servings: safeServings,
+      excludeIds: Array.isArray(excludeIds) ? excludeIds : [],
+      slotRecipeIds: slotRecipeIds && typeof slotRecipeIds === 'object' ? slotRecipeIds : {},
     };
 
     const status = getProviderStatus();
-    if (status.aiConfigured) {
+    if (status.aiConfigured && !Object.keys(payload.slotRecipeIds).length) {
       try {
         const liveMenu = await generateMenuWithAI(payload);
         if (liveMenu) {
@@ -114,7 +137,7 @@ app.post('/api/menu/generate', async (req, res) => {
         const fallbackPlan = generateDemoMenuPlan(payload);
         return res.json({
           ...fallbackPlan,
-          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置香港家常食譜引擎為你編排。`,
+          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置精選食譜庫為你編排。`,
         });
       }
     }

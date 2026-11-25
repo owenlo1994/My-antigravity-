@@ -1735,3 +1735,548 @@ img {
     grid-template-columns: 1fr 0.78fr auto;
   }
 }
+
+/* ==========================================================================
+   v3 Finalized UI: Real Photos, 3D Dots & Lines Stage, Concise Steps & Library
+   ========================================================================== */
+
+@media (min-width: 820px) {
+  .top-header-inner,
+  .main-container,
+  .sticky-footer-inner {
+    max-width: 860px;
+  }
+}
+
+.header-actions-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mode-pill--coral {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.page-hero--compact {
+  margin-bottom: 14px;
+}
+
+/* Quick-Jump Strip in Step 3 Overview */
+.dish-jump-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+
+.dish-jump-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  text-decoration: none;
+  color: var(--color-ink);
+  font-size: 12.5px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.dish-jump-pill:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-soft);
+}
+
+.dish-jump-slot {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.dish-jump-name {
+  font-weight: 500;
+}
+
+/* Dish Header Row with Swap Button */
+.dish-head-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.swap-dish-btn {
+  flex-shrink: 0;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+
+/* Dual Visual Grid: Real Dish Photo + Animated 3D Dots & Lines Stage */
+.dual-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.dish-photo-frame {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-soft);
+  aspect-ratio: 4 / 3;
+}
+
+.dish-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background-color: rgba(250, 249, 245, 0.9);
+  color: var(--color-ink);
+  border: 1px solid rgba(20, 20, 19, 0.1);
+  backdrop-filter: blur(4px);
+}
+
+.photo-pill--tl {
+  top: 8px;
+  left: 8px;
+}
+
+.photo-pill--tr {
+  top: 8px;
+  right: 8px;
+}
+
+.photo-pill--bl {
+  bottom: 8px;
+  left: 8px;
+}
+
+/* 3D Dots-and-Lines Wireframe Stage */
+.stage3d {
+  position: relative;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-hairline);
+  background: radial-gradient(circle at 50% 42%, #fffdf9 0%, #f5f0e8 72%, #efe9de 100%);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  flex-direction: column;
+  touch-action: none;
+}
+
+.stage3d--compact {
+  aspect-ratio: 4 / 3;
+}
+
+.stage3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+}
+
+.stage3d-canvas:active {
+  cursor: grabbing;
+}
+
+.stage3d-hud-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stage3d-hud-bottom {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.stage3d-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  font-weight: 600;
+  background-color: rgba(250, 249, 245, 0.92);
+  color: var(--color-body);
+  border: 1px solid var(--color-hairline);
+}
+
+.stage3d-pill--ink {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  border-color: var(--color-ink);
+}
+
+.stage3d-pill--coral {
+  background-color: rgba(204, 120, 92, 0.14);
+  color: var(--color-primary-active);
+  border-color: rgba(204, 120, 92, 0.35);
+}
+
+.stage3d-cue {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  background-color: rgba(255, 253, 249, 0.94);
+  color: var(--color-teal-ink);
+  border: 1px solid rgba(93, 184, 166, 0.4);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage3d-hint {
+  font-size: 11px;
+  color: var(--color-muted);
+  background-color: rgba(250, 249, 245, 0.86);
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+}
+
+/* Compact Scannable Ingredients Grid */
+.ing-compact-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ing-compact-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-hairline-soft);
+  font-size: 13px;
+  min-width: 0;
+}
+
+.ing-compact-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.ing-compact-name {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.ing-compact-amt {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badge--xs {
+  padding: 1px 6px;
+  font-size: 10.5px;
+}
+
+/* Interactive Word-Limited Step Cards */
+.steps-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.steps-hint {
+  font-size: 11.5px;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.step-list--compact {
+  gap: 8px;
+}
+
+.step-card--interactive {
+  cursor: pointer;
+  padding: 10px 12px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.step-card--interactive:hover {
+  border-color: var(--color-primary);
+}
+
+.step-card--active {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-card);
+  box-shadow: 0 0 0 2px var(--color-primary-soft);
+}
+
+.step-inline-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+  padding-left: 32px;
+}
+
+.meta-dot-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: 11.5px;
+  font-weight: 500;
+  background-color: var(--color-surface-ivory);
+  color: var(--color-body);
+  border: 1px solid var(--color-hairline);
+}
+
+.meta-dot-pill--coral {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary-active);
+  border-color: rgba(204, 120, 92, 0.3);
+}
+
+.meta-dot-pill--teal {
+  background-color: var(--color-teal-soft);
+  color: var(--color-teal-ink);
+  border-color: rgba(93, 184, 166, 0.32);
+}
+
+/* ==========================================================================
+   Recipe Library (6 Cuisines Browsable Photo Catalog)
+   ========================================================================== */
+
+.library-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.library-lang-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.chip-btn {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-body);
+  font-size: 12px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.chip-btn--active {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  border-color: var(--color-ink);
+}
+
+.library-search-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.library-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.library-search-input {
+  padding-left: 36px;
+  width: 100%;
+}
+
+.cuisine-tab-strip {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.cuisine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.cuisine-pill span {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-soft);
+  color: var(--color-muted);
+}
+
+.cuisine-pill--active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.cuisine-pill--active span {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: var(--color-on-primary);
+}
+
+.library-subfilters {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.subfilter-group {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.library-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.library-card {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.library-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.library-card-media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-surface-soft);
+  overflow: hidden;
+}
+
+.library-card-body {
+  padding: 10px 12px 12px;
+}
+
+.library-card-title {
+  margin: 0 0 3px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--color-ink);
+  line-height: 1.2;
+}
+
+.library-card-tag {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--color-muted);
+  line-height: 1.35;
+}
+
+.modal-sheet--wide {
+  max-width: 680px;
+}
+
+@media (max-width: 720px) {
+  .library-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .dual-visual-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ing-compact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .library-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .step-inline-meta {
+    padding-left: 0;
+  }
+}
+
+.dish-recipe-card {
+  scroll-margin-top: 116px;
+}

@@ -1,15 +1,19 @@
 import {
   generateDemoMenuPlan,
+  getSwapRecipeForSlot,
+  queryRecipeCatalog,
   recognizeIngredientsDemo,
 } from '../../server/culinaryEngine.mjs';
 import type {
   AiStatus,
+  DishRecipe,
   DishSpec,
   GenerateMenuResponse,
   IngredientItem,
   MealType,
   MenuPlan,
   PantryItem,
+  RecipeCatalogResponse,
   RecipeLanguage,
   ServingsOption,
   TimeBudget,
@@ -19,7 +23,7 @@ import type {
 const STATIC_DEMO_STATUS: AiStatus = {
   aiConfigured: false,
   provider: 'demo',
-  model: 'hk-culinary-demo-v2',
+  model: 'hk-culinary-v3',
   visionAvailable: false,
   recipeAiAvailable: false,
   translationAiAvailable: false,
@@ -76,6 +80,8 @@ export async function generateMenuApi(payload: {
   dishSpecs: DishSpec[];
   timeBudget: TimeBudget;
   servings: ServingsOption;
+  excludeIds?: string[];
+  slotRecipeIds?: Record<string, string>;
 }): Promise<GenerateMenuResponse> {
   const remote = await tryFetchJson<GenerateMenuResponse>('/api/menu/generate', {
     method: 'POST',
@@ -100,4 +106,41 @@ export async function translateMenuApi(payload: {
   if (remote) return remote;
 
   return { menu: { ...payload.menu, language: payload.targetLang } };
+}
+
+export async function fetchRecipeCatalogApi(params: {
+  cuisine?: string;
+  slot?: string;
+  spicy?: string;
+  q?: string;
+  lang?: RecipeLanguage;
+  servings?: ServingsOption;
+} = {}): Promise<RecipeCatalogResponse> {
+  const search = new URLSearchParams();
+  if (params.cuisine) search.set('cuisine', params.cuisine);
+  if (params.slot) search.set('slot', params.slot);
+  if (params.spicy) search.set('spicy', params.spicy);
+  if (params.q) search.set('q', params.q);
+  if (params.lang) search.set('lang', params.lang);
+  if (params.servings) search.set('servings', params.servings);
+
+  const remote = await tryFetchJson<RecipeCatalogResponse>(`/api/recipes?${search.toString()}`);
+  if (remote) return remote;
+
+  return queryRecipeCatalog(params);
+}
+
+export function swapDishLocally(opts: {
+  slot: string;
+  cuisine?: string;
+  spicy?: boolean;
+  timeBudget: TimeBudget;
+  excludeIds: string[];
+  excludeProteinGroups: string[];
+  ingredients: IngredientItem[];
+  pantry: PantryItem[];
+  servings: ServingsOption;
+}): Record<RecipeLanguage, DishRecipe> | null {
+  const swapped = getSwapRecipeForSlot(opts);
+  return swapped ? swapped.localized : null;
 }

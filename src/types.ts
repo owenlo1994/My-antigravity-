@@ -65,12 +65,26 @@ export interface RecipeIngredient {
   source: 'home' | 'pantry' | 'buy';
 }
 
+export type StepAnim =
+  | 'cut'
+  | 'mix'
+  | 'sear'
+  | 'stirfry'
+  | 'fry'
+  | 'simmer'
+  | 'boil'
+  | 'steam'
+  | 'bake'
+  | 'glaze'
+  | 'plate';
+
 export interface RecipeStep {
   stepNumber: number;
   instruction: string;
   heat: string;
   duration: string;
   donenessCue: string;
+  anim?: StepAnim;
 }
 
 export interface DishRecipe {
@@ -79,15 +93,25 @@ export interface DishRecipe {
   slotLabel: string;
   name: string;
   cuisine: string;
+  cuisineKey?: string;
   spicy: boolean;
   servingsLabel: string;
   totalMinutes: number;
   marinateOrWaitMinutes: number;
   summary: string;
+  photoUrl?: string;
+  proteinGroup?: string | null;
   ingredients: RecipeIngredient[];
   prep: string[];
   steps: RecipeStep[];
   donenessSummary: string;
+}
+
+export interface RecipeCatalogResponse {
+  total: number;
+  counts: Record<string, number>;
+  cuisines: { key: string; label: string; count: number }[];
+  recipes: DishRecipe[];
 }
 
 export interface ShoppingItem {

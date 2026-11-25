@@ -1,6 +1,7 @@
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Clock,
   Copy,
@@ -11,7 +12,9 @@ import {
   ListOrdered,
   MessageCircle,
   RefreshCw,
+  Shuffle,
   ShoppingBag,
+  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -29,6 +32,7 @@ import {
   formatFullMenuText,
   RECIPE_UI_STRINGS,
 } from '../utils/whatsapp';
+import { Cooking3DStage } from './Cooking3DStage';
 
 interface Step3RecipesProps {
   menu: MenuPlan;
@@ -39,6 +43,8 @@ interface Step3RecipesProps {
   onBackToStep2: () => void;
   onBackToStep1: () => void;
   onRegenerate: () => void;
+  onSwapDish: (dish: DishRecipe) => void;
+  onOpenLibrary: () => void;
   isRegenerating: boolean;
   onToast: (message: string) => void;
 }
@@ -52,12 +58,15 @@ export function Step3Recipes({
   onBackToStep2,
   onBackToStep1,
   onRegenerate,
+  onSwapDish,
+  onOpenLibrary,
   isRegenerating,
   onToast,
 }: Step3RecipesProps) {
   const [waPreview, setWaPreview] = useState<{ title: string; text: string; url: string } | null>(
     null
   );
+  const [activeSteps, setActiveSteps] = useState<Record<string, number>>({});
   const ui = RECIPE_UI_STRINGS[language];
   const fullText = formatFullMenuText(menu);
   const fullWhatsAppUrl = buildWhatsAppUrl(fullText);
@@ -73,23 +82,23 @@ export function Step3Recipes({
     onToast(ok ? `已複製「${dish.name}」食譜！` : '未能自動複製，請手動選取文字。');
   };
 
-  const renderSourceBadge = (source: 'home' | 'pantry' | 'buy') => {
+  const renderSourceDot = (source: 'home' | 'pantry' | 'buy') => {
     if (source === 'buy') {
-      return <span className="badge badge--amber">{ui.sourceBuy}</span>;
+      return <span className="badge badge--amber badge--xs">{ui.sourceBuy}</span>;
     }
     if (source === 'pantry') {
-      return <span className="badge badge--neutral">{ui.sourcePantry}</span>;
+      return <span className="badge badge--neutral badge--xs">{ui.sourcePantry}</span>;
     }
-    return <span className="badge badge--success">{ui.sourceHome}</span>;
+    return <span className="badge badge--success badge--xs">{ui.sourceHome}</span>;
   };
 
   return (
     <div>
-      <section className="page-hero">
-        <p className="page-eyebrow">第三頁・今晚餐單同食譜</p>
+      <section className="page-hero page-hero--compact">
+        <p className="page-eyebrow">第三頁・精簡圖解食譜</p>
         <h1 className="page-title">{menu.menuTitle}</h1>
         <p className="page-desc">
-          可隨時切換四種語言畀家人或家傭睇，一鍵 WhatsApp 分享單道菜或全餐，亦支援複製全文。
+          每道菜附實拍相片＋3D 點線步驟動畫，點選步驟即時睇動作；隨時一按換菜或切換四語。
         </p>
       </section>
 
@@ -107,7 +116,7 @@ export function Step3Recipes({
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 500 }}>
             <Globe size={14} />
-            切換食譜及分享語言（菜名、材料同步驟同步翻譯）
+            四語即時切換（繁中／EN／Indo／Filipino）
           </span>
           {isTranslating && (
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, color: 'var(--color-primary)' }}>
@@ -143,22 +152,32 @@ export function Step3Recipes({
         </div>
       )}
 
-      {/* Menu Overview + Full Meal Share Actions */}
+      {/* Menu Overview + Quick Jump + Full Meal Share */}
       <section className="menu-overview-card" aria-label="餐單總覽與全餐分享">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
           <span className={`badge ${menu.mode === 'live' ? 'badge--teal' : 'badge--amber'}`}>
-            {menu.mode === 'live' ? `即時 AI 生成 (${menu.provider})` : '示範模式・香港家常食譜引擎'}
+            {menu.mode === 'live' ? `即時 AI (${menu.provider})` : '精選 6 菜系食譜庫'}
           </span>
-          <button
-            id="btn-regenerate-menu"
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={onRegenerate}
-            disabled={isRegenerating}
-          >
-            <RefreshCw size={14} />
-            重新生成
-          </button>
+          <div style={{ display: 'flex', gap: 6 }}>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={onOpenLibrary}
+            >
+              <BookOpen size={14} />
+              食譜庫
+            </button>
+            <button
+              id="btn-regenerate-menu"
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={onRegenerate}
+              disabled={isRegenerating}
+            >
+              <RefreshCw size={14} />
+              換一組
+            </button>
+          </div>
         </div>
 
         <p className="menu-overview-summary">{menu.summary}</p>
@@ -179,6 +198,16 @@ export function Step3Recipes({
           <span className="badge badge--neutral">
             {menu.mealType === '3_1' ? ui.meal31Label : ui.meal20Label}
           </span>
+        </div>
+
+        {/* Dish quick-jump strip */}
+        <div className="dish-jump-strip" aria-label="快速跳至各道菜">
+          {menu.dishes.map((d) => (
+            <a key={d.slot} href={`#dish-card-${d.slot}`} className="dish-jump-pill">
+              <span className="dish-jump-slot">{d.slotLabel}</span>
+              <span className="dish-jump-name">{d.name}</span>
+            </a>
+          ))}
         </div>
 
         <div className="share-action-row">
@@ -217,7 +246,7 @@ export function Step3Recipes({
           }
         >
           <Eye size={14} />
-          <span>預覽 WhatsApp 完整訊息內容（方便雲端檢查）</span>
+          <span>預覽 WhatsApp 完整訊息</span>
         </button>
       </section>
 
@@ -260,7 +289,7 @@ export function Step3Recipes({
         </section>
       )}
 
-      {/* Full-Meal Cooking Order Timeline */}
+      {/* Compact Parallel Full-Meal Cooking Order */}
       <section id="cooking-order-section" className="timeline-card" aria-label="全餐煮食次序">
         <div className="section-header" style={{ marginBottom: 4 }}>
           <h2 className="section-title">
@@ -282,147 +311,183 @@ export function Step3Recipes({
         </div>
       </section>
 
-      {/* Individual Dish Recipe Cards */}
-      <section aria-label="各道菜詳細食譜">
+      {/* Individual Dish Recipe Cards — Real Photo + Interactive 3D Dots & Lines Stage */}
+      <section aria-label="各道菜精簡食譜">
         {menu.dishes.map((dish, idx) => {
           const dishText = formatDishText(dish, language);
           const dishWaUrl = buildWhatsAppUrl(dishText);
+          const activeIdx = Math.min(
+            activeSteps[dish.slot] ?? 0,
+            Math.max(0, dish.steps.length - 1)
+          );
+          const currentStep = dish.steps[activeIdx] || dish.steps[0];
 
           return (
             <article
-              key={dish.id || `${dish.slot}-${idx}`}
+              key={`${dish.slot}-${dish.id || idx}`}
+              id={`dish-card-${dish.slot}`}
               className="dish-recipe-card"
               data-recipe-slot={dish.slot}
             >
+              {/* Header: Badges + Title + Action Bar */}
               <header className="dish-recipe-head">
-                <div className="dish-badge-row">
-                  <span className="badge badge--coral">{dish.slotLabel}</span>
-                  <span className="badge badge--neutral">{dish.cuisine}</span>
-                  <span className={`badge ${dish.spicy ? 'badge--error' : 'badge--teal'}`}>
-                    {dish.spicy ? (
-                      <>
-                        <Flame size={11} /> {ui.spicyYes}
-                      </>
-                    ) : (
-                      ui.spicyNo
-                    )}
-                  </span>
-                  <span className="badge badge--neutral">{dish.servingsLabel}</span>
-                  <span className="badge badge--neutral">~{dish.totalMinutes} min</span>
+                <div className="dish-head-top">
+                  <div className="dish-badge-row">
+                    <span className="badge badge--coral">{dish.slotLabel}</span>
+                    <span className="badge badge--neutral">{dish.cuisine}</span>
+                    <span className={`badge ${dish.spicy ? 'badge--error' : 'badge--teal'}`}>
+                      {dish.spicy ? (
+                        <>
+                          <Flame size={11} /> {ui.spicyYes}
+                        </>
+                      ) : (
+                        ui.spicyNo
+                      )}
+                    </span>
+                    <span className="badge badge--neutral">{dish.servingsLabel}</span>
+                    <span className="badge badge--neutral">~{dish.totalMinutes}m</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    data-testid={`swap-dish-${dish.slot}`}
+                    className="btn btn-secondary btn-sm swap-dish-btn"
+                    onClick={() => {
+                      setActiveSteps((prev) => ({ ...prev, [dish.slot]: 0 }));
+                      onSwapDish(dish);
+                    }}
+                  >
+                    <Shuffle size={13} />
+                    <span>換一道菜</span>
+                  </button>
                 </div>
 
                 <h2 className="dish-name">{dish.name}</h2>
                 <p className="dish-summary">{dish.summary}</p>
-
-                <div className="dish-share-row">
-                  <a
-                    data-testid={`whatsapp-dish-${dish.slot}`}
-                    href={dishWaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-whatsapp btn-sm"
-                  >
-                    <MessageCircle size={15} />
-                    <span>{ui.shareDishBtn}</span>
-                  </a>
-                  <button
-                    type="button"
-                    data-testid={`copy-dish-${dish.slot}`}
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => handleCopyDish(dish)}
-                  >
-                    <Copy size={14} />
-                    <span>{ui.copyDishBtn}</span>
-                  </button>
-                  <button
-                    type="button"
-                    data-testid={`preview-wa-dish-${dish.slot}`}
-                    className="btn btn-ghost btn-sm"
-                    style={{ border: '1px solid var(--color-hairline)' }}
-                    onClick={() =>
-                      setWaPreview({
-                        title: `WhatsApp 單道菜預覽｜${dish.name}`,
-                        text: dishText,
-                        url: dishWaUrl,
-                      })
-                    }
-                  >
-                    <Eye size={14} />
-                    <span>預覽訊息</span>
-                  </button>
-                </div>
               </header>
 
-              {/* Ingredients */}
+              {/* Visual Media Row: Real Food Photography + Animated 3D Dots & Lines Model */}
+              <div className="dual-visual-grid">
+                <div className="dish-photo-frame">
+                  {dish.photoUrl && (
+                    <img
+                      src={dish.photoUrl}
+                      alt={dish.name}
+                      className="dish-photo-img"
+                    />
+                  )}
+                  <span className="photo-pill photo-pill--bl">成品實拍</span>
+                </div>
+
+                <Cooking3DStage
+                  anim={currentStep?.anim || 'stirfry'}
+                  heat={currentStep?.heat}
+                  duration={currentStep?.duration}
+                  cue={currentStep?.donenessCue}
+                  lang={language}
+                />
+              </div>
+
+              {/* Scannable Compact Ingredients Grid */}
               <div className="recipe-subblock">
                 <h3 className="recipe-subhead">{ui.ingredientsTitle}</h3>
-                <ul className="recipe-ing-list">
+                <ul className="ing-compact-grid">
                   {dish.ingredients.map((ing, i) => (
-                    <li key={`${ing.name}-${i}`} className="recipe-ing-item">
-                      <span className="recipe-ing-name">
-                        <span>{ing.name}</span>
-                        {renderSourceBadge(ing.source)}
+                    <li key={`${ing.name}-${i}`} className="ing-compact-chip">
+                      <span className="ing-compact-left">
+                        <span className="ing-compact-name">{ing.name}</span>
+                        {renderSourceDot(ing.source)}
                       </span>
-                      <span className="recipe-ing-amount">{ing.amount}</span>
+                      <span className="ing-compact-amt">{ing.amount}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              {/* Prep & Cutting */}
+              {/* Interactive Concise Steps (tap step to drive 3D dots & lines animation) */}
               <div className="recipe-subblock">
-                <h3 className="recipe-subhead">{ui.prepTitle}</h3>
-                <ul className="prep-list">
-                  {dish.prep.map((line, i) => (
-                    <li key={i}>{line}</li>
-                  ))}
-                </ul>
-              </div>
+                <div className="steps-header-row">
+                  <h3 className="recipe-subhead" style={{ margin: 0 }}>
+                    <Sparkles size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+                    {ui.stepsTitle}
+                  </h3>
+                  <span className="steps-hint">
+                    {language === 'zh-HK' ? '點選步驟切換 3D 模型' : 'Tap step for 3D guide'}
+                  </span>
+                </div>
 
-              {/* Numbered Cooking Steps */}
-              <div className="recipe-subblock">
-                <h3 className="recipe-subhead">{ui.stepsTitle}</h3>
-                <ol className="step-list">
-                  {dish.steps.map((step) => (
-                    <li key={step.stepNumber} className="step-card">
-                      <div className="step-card-top">
-                        <span className="step-badge-num">{step.stepNumber}</span>
-                        <p className="step-instruction">{step.instruction}</p>
-                      </div>
-                      <div className="step-meta-pills">
-                        <span className="badge badge--coral-soft">
-                          <Flame size={12} />
-                          {ui.heatLabel}
-                          {ui.colon}
-                          {step.heat}
-                        </span>
-                        <span className="badge badge--neutral">
-                          <Clock size={12} />
-                          {ui.timeLabel}
-                          {ui.colon}
-                          {step.duration}
-                        </span>
-                      </div>
-                      <p className="step-doneness">
-                        <CheckCircle2 size={13} style={{ verticalAlign: '-2px', marginRight: 5 }} />
-                        <strong>
-                          {ui.donenessLabel}
-                          {ui.colon}
-                        </strong>
-                        {step.donenessCue}
-                      </p>
-                    </li>
-                  ))}
+                <ol className="step-list step-list--compact">
+                  {dish.steps.map((step, sIdx) => {
+                    const isSelected = sIdx === activeIdx;
+                    return (
+                      <li
+                        key={step.stepNumber}
+                        data-step-btn={`${dish.slot}-${step.stepNumber}`}
+                        className={`step-card step-card--interactive ${
+                          isSelected ? 'step-card--active' : ''
+                        }`}
+                        onClick={() =>
+                          setActiveSteps((prev) => ({ ...prev, [dish.slot]: sIdx }))
+                        }
+                      >
+                        <div className="step-card-top">
+                          <span className="step-badge-num">{step.stepNumber}</span>
+                          <p className="step-instruction">{step.instruction}</p>
+                        </div>
+                        <div className="step-inline-meta">
+                          <span className="meta-dot-pill meta-dot-pill--coral">
+                            <Flame size={11} /> {step.heat}
+                          </span>
+                          <span className="meta-dot-pill">
+                            <Clock size={11} /> {step.duration}
+                          </span>
+                          <span className="meta-dot-pill meta-dot-pill--teal">
+                            <CheckCircle2 size={11} /> {step.donenessCue}
+                          </span>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
 
-              {/* Overall Doneness Summary */}
-              <div className="doneness-summary-box">
-                <strong>
-                  {ui.donenessCheckTitle}
-                  {ui.colon}
-                </strong>
-                {dish.donenessSummary}
+              {/* Dish Share Row */}
+              <div className="dish-share-row" style={{ marginTop: 12 }}>
+                <a
+                  data-testid={`whatsapp-dish-${dish.slot}`}
+                  href={dishWaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp btn-sm"
+                >
+                  <MessageCircle size={15} />
+                  <span>{ui.shareDishBtn}</span>
+                </a>
+                <button
+                  type="button"
+                  data-testid={`copy-dish-${dish.slot}`}
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => handleCopyDish(dish)}
+                >
+                  <Copy size={14} />
+                  <span>{ui.copyDishBtn}</span>
+                </button>
+                <button
+                  type="button"
+                  data-testid={`preview-wa-dish-${dish.slot}`}
+                  className="btn btn-ghost btn-sm"
+                  style={{ border: '1px solid var(--color-hairline)' }}
+                  onClick={() =>
+                    setWaPreview({
+                      title: `WhatsApp 單道菜預覽｜${dish.name}`,
+                      text: dishText,
+                      url: dishWaUrl,
+                    })
+                  }
+                >
+                  <Eye size={14} />
+                  <span>預覽</span>
+                </button>
               </div>
             </article>
           );
@@ -432,7 +497,7 @@ export function Step3Recipes({
       {/* Modify Shortcut Card */}
       <section className="surface-soft-card" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: 13.5, color: 'var(--color-muted)' }}>
-          想換其他菜系、轉時間預算，或者加減屋企食材？
+          想轉菜系、調份量，或者喺食譜庫慢慢揀？
         </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
@@ -441,7 +506,7 @@ export function Step3Recipes({
             className="btn btn-secondary btn-sm"
             onClick={onBackToStep1}
           >
-            返回改食材
+            改食材
           </button>
           <button
             id="btn-modify-step-2"
@@ -449,7 +514,15 @@ export function Step3Recipes({
             className="btn btn-secondary btn-sm"
             onClick={onBackToStep2}
           >
-            調整菜系／時間
+            改菜系／份量
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onOpenLibrary}
+          >
+            <BookOpen size={14} />
+            瀏覽食譜庫
           </button>
         </div>
       </section>
@@ -480,11 +553,10 @@ export function Step3Recipes({
         </div>
       </div>
 
-      {/* Hidden accessible note if demo mode */}
       {menu.mode === 'demo' && (
         <p className="helper-note" style={{ textAlign: 'center', marginTop: 8 }}>
           <AlertTriangle size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-          示範模式食譜由內置香港家常食譜引擎生成；於伺服器設定 GEMINI_API_KEY 或 OPENAI_API_KEY 即可啟用即時 AI 創意食譜與影像辨識。
+          內置 6 大菜系精簡食譜庫即時生成；亦可於伺服器設定 GEMINI_API_KEY 或 OPENAI_API_KEY 啟用 AI 影像辨識。
         </p>
       )}
 
@@ -512,7 +584,7 @@ export function Step3Recipes({
               </button>
             </div>
             <p className="helper-note" style={{ marginTop: 0 }}>
-              以下係將會直接傳送去 WhatsApp 嘅完整內容（收件人收到即可照住煮）：
+              精簡版 WhatsApp 訊息，收件人一睇即煮：
             </p>
             <div className="whatsapp-preview-box">{waPreview.text}</div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

@@ -302,16 +302,18 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
    - 在 shoppingList 清楚列出每一樣需要補買嘅食材／調味料、份量同原因。
    - 在 alternatives 提供最少 1-2 個只用手頭現有材料做到嘅實用替代方案。
 3. 每道菜必須配合選定份量（servingsLabel: "${servingsTextZh}"）。
-4. 每道菜必須包含：
-   - ingredients：每項列明 name、amount、source（"home" 代表屋企已有食材、"pantry" 代表有貨常備品、"buy" 代表需要補買）。
-   - prep：具體備料同切法（點切、切幾大、點抹乾／醃幾耐）。
-   - steps：編號步驟，每一步明確包含切法／火候（大火／中大火／中火／中細火／細火）、時間（幾多分鐘）及判斷煮熟方法（donenessCue）。
-5. cookingOrder（全餐次序）：簡短清晰，寫明時間段（如 "0–6 分鐘"）、先做邊樣、邊啲可以同步一齊做，確保最後時間 <= ${timeBudget} 分鐘。
+4. **精簡字數規則（極重要！）**：
+   - 每道菜只用 3–4 個步驟，每步 instruction 必須精準簡潔（<= 24 中文字），用動作動詞＋精確切法／火候／時間，零廢話！
+   - donenessCue 必須 <= 10 中文字（例如「皮金黃脆」「魚肉全白易散」）。
+   - summary 一句 <= 14 中文字。
+   - ingredients：每項列明 name、amount、source（"home"、"pantry"、"buy"）。
+   - steps：每步包含 stepNumber、instruction、heat、duration、donenessCue、anim（"cut"|"mix"|"sear"|"stirfry"|"fry"|"simmer"|"boil"|"steam"|"bake"|"glaze"|"plate"）。
+5. cookingOrder（全餐次序）：每段 detail <= 28 中文字，確保總時間 <= ${timeBudget} 分鐘。
 
 請回傳以下 JSON 結構：
 {
   "menuTitle": "今晚餐單標題",
-  "summary": "一句簡短總結今餐配搭同時間安排",
+  "summary": "一句簡短總結（<=22字）",
   "mealType": "${mealType}",
   "timeBudget": ${timeBudget},
   "estimatedTotalMinutes": 28,
@@ -319,42 +321,43 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
   "servingsLabel": "${servingsTextZh}",
   "shortageDetected": false,
   "shoppingList": [
-    { "item": "食材或常備品名稱", "amount": "建議份量", "reason": "邊道菜需要／已用完原因" }
+    { "item": "食材或常備品名稱", "amount": "建議份量", "reason": "簡短原因" }
   ],
   "alternatives": [
-    { "title": "替代方案標題", "description": "點樣用手頭現有材料替代，唔使落街買" }
+    { "title": "替代方案標題", "description": "一句免買餸替代做法" }
   ],
   "cookingOrder": [
-    { "timeRange": "0–6 分鐘", "title": "階段標題", "detail": "先做邊樣、邊啲可以一齊做" }
+    { "timeRange": "0–6 分鐘", "title": "階段標題", "detail": "精簡步驟" }
   ],
   "dishes": [
     {
       "id": "main1",
       "slot": "main1",
       "slotLabel": "主菜一",
-      "name": "菜名",
-      "cuisine": "實際菜系（如原為由食材決定，寫出最終決定嘅菜系）",
+      "name": "菜名（<=10字）",
+      "cuisine": "實際菜系",
       "spicy": false,
       "servingsLabel": "${servingsTextZh}",
       "totalMinutes": 15,
       "marinateOrWaitMinutes": 5,
-      "summary": "一句口感風味簡介",
+      "summary": "一句風味簡介（<=14字）",
       "ingredients": [
-        { "name": "雞髀肉", "amount": "250 克（約 2 塊）", "source": "home" }
+        { "name": "雞髀肉", "amount": "250 克", "source": "home" }
       ],
       "prep": [
-        "雞髀肉洗淨抹乾，切成約 3 厘米一口件..."
+        "雞切 3 厘米件，印乾"
       ],
       "steps": [
         {
           "stepNumber": 1,
-          "instruction": "詳細操作，包含點切、落鑊方法同次序",
+          "instruction": "皮向下中火煎 6 分鐘，翻面 3 分鐘",
           "heat": "中火",
-          "duration": "約 4 分鐘",
-          "donenessCue": "筷子篤入最厚位置流出清澈肉汁無血水即熟"
+          "duration": "9 分鐘",
+          "donenessCue": "皮金黃，肉汁清澈",
+          "anim": "sear"
         }
       ],
-      "donenessSummary": "整體判斷煮熟重點提示"
+      "donenessSummary": "肉汁清澈無血絲"
     }
   ]
 }`;
@@ -378,8 +381,25 @@ ${timeBudget} 分鐘（由備料、醃製、等候、烹煮到全餐上枱，總
     throw new Error('AI returned unexpected dish count');
   }
 
+  const { inferStepAnim, resolveDishPhotoUrl } = await import('./recipes/matcher.mjs');
+
   return {
     ...parsed,
+    dishes: parsed.dishes.map((d) => ({
+      ...d,
+      photoUrl: resolveDishPhotoUrl({
+        photoUrl: d.photoUrl,
+        cuisine: d.cuisine,
+        slot: d.slot,
+        name: d.name,
+      }),
+      steps: Array.isArray(d.steps)
+        ? d.steps.map((s) => ({
+            ...s,
+            anim: s.anim || inferStepAnim(s.instruction, s.heat),
+          }))
+        : [],
+    })),
     estimatedTotalMinutes: Math.min(Number(parsed.estimatedTotalMinutes) || timeBudget, timeBudget),
     mode: 'live',
     provider: status.provider,

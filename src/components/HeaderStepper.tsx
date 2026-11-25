@@ -1,23 +1,27 @@
-import { Check, Info, X } from 'lucide-react';
+import { BookOpen, Check, Info, X } from 'lucide-react';
 import { useState } from 'react';
 import type { AiStatus, StepId } from '../types';
 
 interface HeaderStepperProps {
   currentStep: StepId;
   hasGeneratedMenu: boolean;
+  showLibrary: boolean;
+  onToggleLibrary: () => void;
   onNavigateStep: (step: StepId) => void;
   aiStatus: AiStatus | null;
 }
 
 const STEPS: Array<{ id: StepId; label: string }> = [
-  { id: 1, label: '屋企有咩餸' },
-  { id: 2, label: '今餐想點食' },
-  { id: 3, label: '餐單同食譜' },
+  { id: 1, label: '揀食材' },
+  { id: 2, label: '揀口味' },
+  { id: 3, label: '開飯食譜' },
 ];
 
 export function HeaderStepper({
   currentStep,
   hasGeneratedMenu,
+  showLibrary,
+  onToggleLibrary,
   onNavigateStep,
   aiStatus,
 }: HeaderStepperProps) {
@@ -62,26 +66,40 @@ export function HeaderStepper({
               </span>
               <span>
                 <span className="brand-title">今晚煮咩餸？</span>
-                <span className="brand-sub">香港家常晚餐・新手友善食譜</span>
+                <span className="brand-sub">圖解・3D 步驟・6 菜系</span>
               </span>
             </button>
 
-            <button
-              id="btn-mode-status"
-              type="button"
-              className={`mode-pill ${isLive ? 'mode-pill--live' : 'mode-pill--demo'}`}
-              onClick={() => setShowModeModal(true)}
-            >
-              <span className="mode-dot" aria-hidden="true" />
-              <span>{isLive ? `AI 模式 (${aiStatus?.provider})` : '示範模式'}</span>
-              <Info size={13} aria-hidden="true" />
-            </button>
+            <div className="header-actions-right">
+              <button
+                id="btn-open-library"
+                type="button"
+                className={`mode-pill ${showLibrary ? 'mode-pill--coral' : ''}`}
+                onClick={onToggleLibrary}
+              >
+                <BookOpen size={13} aria-hidden="true" />
+                <span>食譜庫</span>
+              </button>
+
+              <button
+                id="btn-mode-status"
+                type="button"
+                className={`mode-pill ${isLive ? 'mode-pill--live' : 'mode-pill--demo'}`}
+                onClick={() => setShowModeModal(true)}
+                aria-label={isLive ? `AI 模式 (${aiStatus?.provider})` : '示範模式說明'}
+              >
+                <span className="mode-dot" aria-hidden="true" />
+                <span className="mode-pill-text">{isLive ? 'AI' : '示範'}</span>
+                <Info size={12} aria-hidden="true" />
+              </button>
+            </div>
           </div>
 
           <nav className="stepper" aria-label="步驟導覽">
             {STEPS.map((step) => {
-              const isActive = currentStep === step.id;
-              const isCompleted = step.id < currentStep || (step.id === 3 && hasGeneratedMenu && currentStep !== 3);
+              const isActive = !showLibrary && currentStep === step.id;
+              const isCompleted =
+                step.id < currentStep || (step.id === 3 && hasGeneratedMenu && currentStep !== 3);
               const isDisabled = step.id === 3 && !hasGeneratedMenu;
 
               return (

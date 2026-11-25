@@ -6,6 +6,7 @@ import {
 } from './aiProvider.mjs';
 import {
   generateDemoMenuPlan,
+  queryRecipeCatalog,
   recognizeIngredientsDemo,
   SUPPORTED_LANGS,
 } from './culinaryEngine.mjs';
@@ -22,6 +23,22 @@ export function jsonResponse(data, status = 200) {
 
 export async function handleStatus(env) {
   return jsonResponse(getProviderStatus(env));
+}
+
+export async function handleRecipesCatalog(query = {}) {
+  try {
+    const data = queryRecipeCatalog({
+      cuisine: query.cuisine || 'all',
+      slot: query.slot || 'all',
+      spicy: query.spicy || 'all',
+      q: query.q || '',
+      lang: SUPPORTED_LANGS.includes(query.lang) ? query.lang : 'zh-HK',
+      servings: ['1', '2', '3-4', '5-7'].includes(String(query.servings)) ? String(query.servings) : '2',
+    });
+    return jsonResponse(data);
+  } catch {
+    return jsonResponse({ error: '無法載入食譜庫。' }, 500);
+  }
 }
 
 export async function handleVisionRecognize(body, env) {
@@ -68,6 +85,8 @@ export async function handleMenuGenerate(body, env) {
       dishSpecs = [],
       timeBudget = 30,
       servings = '2',
+      excludeIds = [],
+      slotRecipeIds = {},
     } = body || {};
 
     if (!['3_1', '2_0'].includes(mealType)) {
@@ -85,10 +104,12 @@ export async function handleMenuGenerate(body, env) {
       dishSpecs: Array.isArray(dishSpecs) ? dishSpecs : [],
       timeBudget: safeBudget,
       servings: safeServings,
+      excludeIds: Array.isArray(excludeIds) ? excludeIds : [],
+      slotRecipeIds: slotRecipeIds && typeof slotRecipeIds === 'object' ? slotRecipeIds : {},
     };
 
     const status = getProviderStatus(env);
-    if (status.aiConfigured) {
+    if (status.aiConfigured && !Object.keys(payload.slotRecipeIds).length) {
       try {
         const liveMenu = await generateMenuWithAI(payload, env);
         if (liveMenu) {
@@ -101,7 +122,7 @@ export async function handleMenuGenerate(body, env) {
         const fallbackPlan = generateDemoMenuPlan(payload);
         return jsonResponse({
           ...fallbackPlan,
-          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置香港家常食譜引擎為你編排。`,
+          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置精選食譜庫為你編排。`,
         });
       }
     }

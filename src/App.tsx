@@ -1,12 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchAiStatus, generateMenuApi, translateMenuApi } from './api/client';
+import {
+  fetchAiStatus,
+  generateMenuApi,
+  swapDishLocally,
+  translateMenuApi,
+} from './api/client';
 import { HeaderStepper } from './components/HeaderStepper';
+import { RecipeLibrary } from './components/RecipeLibrary';
 import { Step1Ingredients } from './components/Step1Ingredients';
 import { Step2Preferences } from './components/Step2Preferences';
 import { Step3Recipes } from './components/Step3Recipes';
 import {
   createDefaultDishSpecs,
+  RECIPE_LANGUAGES,
   type AiStatus,
+  type DishRecipe,
   type DishSlot,
   type DishSpec,
   type IngredientItem,
@@ -27,6 +35,7 @@ import {
 
 export function App() {
   const [step, setStep] = useState<StepId>(1);
+  const [showLibrary, setShowLibrary] = useState(false);
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
 
   // Persisted Step 1 state
@@ -49,6 +58,7 @@ export function App() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isTranslating, setIsTranslating] = useState(false);
   const [generateError, setGenerateError] = useState('');
+  const [seenDishIds, setSeenDishIds] = useState<string[]>([]);
 
   // Toast feedback
   const [toastMsg, setToastMsg] = useState('');
@@ -72,7 +82,7 @@ export function App() {
         setAiStatus({
           aiConfigured: false,
           provider: 'demo',
-          model: 'offline-demo',
+          model: 'hk-culinary-v3',
           visionAvailable: false,
           recipeAiAvailable: false,
           translationAiAvailable: false,
@@ -81,7 +91,7 @@ export function App() {
       });
   }, []);
 
-  // Persist ingredients & pantry staples automatically to localStorage
+  // Persist ingredients & pantry staples automatically
   useEffect(() => {
     saveIngredients(ingredients);
   }, [ingredients]);
@@ -104,11 +114,15 @@ export function App() {
   };
 
   const navigateTo = (target: StepId) => {
+    setShowLibrary(false);
     setStep(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleGenerateMenu = async () => {
+  const handleGenerateMenu = async (opts?: {
+    excludeIds?: string[];
+    slotRecipeIds?: Record<string, string>;
+  }) => {
     setGenerateError('');
     setIsGenerating(true);
 
@@ -120,6 +134,8 @@ export function App() {
         dishSpecs: currentDishSpecs,
         timeBudget,
         servings,
+        excludeIds: opts?.excludeIds,
+        slotRecipeIds: opts?.slotRecipeIds,
       });
 
       const nextTranslations: Partial<Record<RecipeLanguage, MenuPlan>> = {
@@ -127,6 +143,7 @@ export function App() {
         'zh-HK': response.translations?.['zh-HK'] || response.menu,
       };
       setTranslations(nextTranslations);
+      setSeenDishIds(response.menu.dishes.map((d) => d.id));
       setRecipeLang('zh-HK');
       setFallbackReason(response.fallbackReason);
       navigateTo(3);
@@ -135,6 +152,79 @@ export function App() {
     } finally {
       setIsGenerating(false);
     }
+  };
+
+  const handleRegenerateMenu = () => {
+    handleGenerateMenu({ excludeIds: seenDishIds });
+  };
+
+  const handleSwapDish = (dish: DishRecipe) => {
+    if (!activeMenu) return;
+    const spec = currentDishSpecs.find((s) => s.slot === dish.slot || (dish.slot === 'main' && s.slot === 'main1'));
+    const otherProteinGroups = activeMenu.dishes
+      .filter((d) => d.slot !== dish.slot && d.proteinGroup)
+      .map((d) => d.proteinGroup as string);
+    const exclude = Array.from(new Set([...seenDishIds, ...activeMenu.dishes.map((d) => d.id)]));
+
+    const swapped = swapDishLocally({
+      slot: dish.slot,
+      cuisine: spec?.cuisine || dish.cuisineKey || '由食材決定',
+      spicy: spec?.spicy ?? dish.spicy,
+      timeBudget,
+      excludeIds: exclude,
+      excludeProteinGroups: otherProteinGroups,
+      ingredients,
+      pantry,
+      servings,
+    });
+
+    if (!swapped) {
+      showToast('已瀏覽完此分類食譜，再按會重新循環。');
+      return;
+    }
+
+    setTranslations((prev) => {
+      const next: Partial<Record<RecipeLanguage, MenuPlan>> = {};
+      for (const l of RECIPE_LANGUAGES) {
+        const plan = prev[l.code];
+        if (!plan) continue;
+        const nextDish = swapped[l.code] || swapped['zh-HK'];
+        next[l.code] = {
+          ...plan,
+          dishes: plan.dishes.map((d) => (d.slot === dish.slot ? nextDish : d)),
+        };
+      }
+      return next;
+    });
+    setSeenDishIds((prev) => Array.from(new Set([...prev, swapped['zh-HK'].id])));
+    showToast(`已換成「${swapped[recipeLang]?.name || swapped['zh-HK'].name}」`);
+  };
+
+  const handleUseLibraryDish = async (dish: DishRecipe) => {
+    const targetSlot: DishSlot =
+      dish.slot === 'veg'
+        ? 'veg'
+        : dish.slot === 'soup'
+          ? mealType === '3_1'
+            ? 'soup'
+            : 'veg'
+          : mealType === '3_1'
+            ? 'main1'
+            : 'main';
+
+    const existingSlotIds: Record<string, string> = {};
+    if (activeMenu) {
+      for (const d of activeMenu.dishes) {
+        existingSlotIds[d.slot] = d.id;
+      }
+    }
+    existingSlotIds[targetSlot] = dish.id;
+    if (dish.slot === 'soup' && mealType === '2_0') {
+      setMealType('3_1');
+    }
+
+    await handleGenerateMenu({ slotRecipeIds: existingSlotIds });
+    showToast(`已將「${dish.name}」加入今晚餐單！`);
   };
 
   const handleChangeRecipeLanguage = async (targetLang: RecipeLanguage) => {
@@ -163,55 +253,79 @@ export function App() {
       <HeaderStepper
         currentStep={step}
         hasGeneratedMenu={Boolean(activeMenu)}
+        showLibrary={showLibrary}
+        onToggleLibrary={() => {
+          setShowLibrary((prev) => !prev);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
         onNavigateStep={navigateTo}
         aiStatus={aiStatus}
       />
 
       <main className="main-container">
-        {step === 1 && (
-          <Step1Ingredients
-            ingredients={ingredients}
-            onChangeIngredients={setIngredients}
-            pantry={pantry}
-            onChangePantry={setPantry}
-            aiStatus={aiStatus}
-            onNext={() => navigateTo(2)}
-            onToast={showToast}
-          />
-        )}
-
-        {step === 2 && (
-          <Step2Preferences
-            ingredients={ingredients}
-            pantry={pantry}
-            mealType={mealType}
-            onChangeMealType={setMealType}
+        {showLibrary ? (
+          <RecipeLibrary
             servings={servings}
-            onChangeServings={setServings}
-            dishSpecs={currentDishSpecs}
-            onChangeDishSpec={handleChangeDishSpec}
-            timeBudget={timeBudget}
-            onChangeTimeBudget={setTimeBudget}
-            isGenerating={isGenerating}
-            errorMessage={generateError}
-            onBack={() => navigateTo(1)}
-            onGenerate={handleGenerateMenu}
-          />
-        )}
-
-        {step === 3 && activeMenu && (
-          <Step3Recipes
-            menu={activeMenu}
             language={recipeLang}
-            isTranslating={isTranslating}
-            fallbackReason={fallbackReason}
             onChangeLanguage={handleChangeRecipeLanguage}
-            onBackToStep2={() => navigateTo(2)}
-            onBackToStep1={() => navigateTo(1)}
-            onRegenerate={handleGenerateMenu}
-            isRegenerating={isGenerating}
+            hasActiveMenu={Boolean(activeMenu)}
+            onUseDishInMenu={handleUseLibraryDish}
+            onClose={() => setShowLibrary(false)}
             onToast={showToast}
           />
+        ) : (
+          <>
+            {step === 1 && (
+              <Step1Ingredients
+                ingredients={ingredients}
+                onChangeIngredients={setIngredients}
+                pantry={pantry}
+                onChangePantry={setPantry}
+                aiStatus={aiStatus}
+                onNext={() => navigateTo(2)}
+                onToast={showToast}
+              />
+            )}
+
+            {step === 2 && (
+              <Step2Preferences
+                ingredients={ingredients}
+                pantry={pantry}
+                mealType={mealType}
+                onChangeMealType={setMealType}
+                servings={servings}
+                onChangeServings={setServings}
+                dishSpecs={currentDishSpecs}
+                onChangeDishSpec={handleChangeDishSpec}
+                timeBudget={timeBudget}
+                onChangeTimeBudget={setTimeBudget}
+                isGenerating={isGenerating}
+                errorMessage={generateError}
+                onBack={() => navigateTo(1)}
+                onGenerate={() => handleGenerateMenu()}
+              />
+            )}
+
+            {step === 3 && activeMenu && (
+              <Step3Recipes
+                menu={activeMenu}
+                language={recipeLang}
+                isTranslating={isTranslating}
+                fallbackReason={fallbackReason}
+                onChangeLanguage={handleChangeRecipeLanguage}
+                onBackToStep2={() => navigateTo(2)}
+                onBackToStep1={() => navigateTo(1)}
+                onRegenerate={handleRegenerateMenu}
+                onSwapDish={handleSwapDish}
+                onOpenLibrary={() => {
+                  setShowLibrary(true);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                isRegenerating={isGenerating}
+                onToast={showToast}
+              />
+            )}
+          </>
         )}
       </main>
 

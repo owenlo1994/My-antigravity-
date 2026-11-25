@@ -1,9 +1,33 @@
 /**
  * Hong Kong Home-Cooking Culinary Engine (Demo Mode & Fallback)
- * Generates authentic, beginner-friendly 2-serving menus with strict time budgets,
+ * Generates authentic, beginner-friendly menus with strict time budgets,
  * pantry stock awareness, shortage & on-hand alternative guidance, parallel cooking order,
- * and complete 4-language output (zh-HK, en, id, tl).
+ * real food photos, 3D dot-line step animations, and complete 4-language output (zh-HK, en, id, tl).
  */
+import {
+  ALL_CURATED_RECIPES,
+  CUISINE_COUNTS,
+  localizeCuratedRecipe,
+  queryRecipeCatalog,
+} from './recipes/index.mjs';
+import {
+  buildCompactCookingOrder,
+  buildUserKeySets,
+  getSwapRecipeForSlot,
+  inferStepAnim,
+  pickBestCuratedRecipe,
+  resolveDishPhotoUrl,
+} from './recipes/matcher.mjs';
+
+export {
+  ALL_CURATED_RECIPES,
+  CUISINE_COUNTS,
+  getSwapRecipeForSlot,
+  inferStepAnim,
+  localizeCuratedRecipe,
+  queryRecipeCatalog,
+  resolveDishPhotoUrl,
+};
 
 export const SUPPORTED_LANGS = ['zh-HK', 'en', 'id', 'tl'];
 
@@ -1590,7 +1614,7 @@ function buildSoupDish({
 /**
  * Build beginner-friendly parallel full-meal cooking order guaranteed <= timeBudget.
  */
-function buildCookingOrder({ mealType, timeBudget, dishes }) {
+export function buildCookingOrder({ mealType, timeBudget, dishes }) {
   if (mealType === '2_0') {
     const [main, veg] = dishes;
     const isQuick = timeBudget <= 30;
@@ -1856,26 +1880,53 @@ export function localizeInternalMenu(internalMenu, lang = 'zh-HK') {
       detail: pick(c.detail),
     })),
     dishes: internalMenu.dishes.map((d) => {
+      if (d._curated) {
+        const loc = localizeCuratedRecipe(d._curated, {
+          lang: safeLang,
+          servings: internalMenu.servings,
+          slotOverride: d.slot,
+          homeKeys: d._homeKeys,
+          inStockPantryKeys: d._inStockPantryKeys,
+        });
+        const isMain = d.slot === 'main1' || d.slot === 'main2' || d.slot === 'main';
+        if (isMain && batchNote) {
+          loc.prep = [...loc.prep, batchNote];
+        }
+        return loc;
+      }
       const basePrep = d.prep[safeLang] || d.prep['zh-HK'];
       const isMain = d.slot === 'main1' || d.slot === 'main2' || d.slot === 'main';
+      const rawSteps = d.steps[safeLang] || d.steps['zh-HK'] || [];
       return {
         id: d.id,
         slot: d.slot,
         slotLabel: pick(SLOT_LABELS[d.slot] || SLOT_LABELS.main),
         name: pick(d.name),
         cuisine: pick(CUISINE_NAMES[d.resolvedCuisine] || CUISINE_NAMES['廣東菜']),
+        cuisineKey: d.resolvedCuisine || '廣東菜',
         spicy: d.spicy,
         servingsLabel: sLabel,
         totalMinutes: d.totalMinutes,
         marinateOrWaitMinutes: d.marinateOrWaitMinutes,
         summary: pick(d.summary),
+        photoUrl: resolveDishPhotoUrl({
+          photoUrl: d.photoUrl,
+          cuisine: d.resolvedCuisine,
+          slot: d.slot,
+          name: pick(d.name),
+          proteinGroup: d.proteinGroup,
+        }),
+        proteinGroup: d.proteinGroup || null,
         ingredients: d.ingredients.map((ing) => ({
           name: pick(ing.names),
           amount: ing.isUserQty ? pick(ing.amounts) : scaleAmountString(pick(ing.amounts), scale),
           source: ing.source,
         })),
         prep: isMain && batchNote ? [...basePrep, batchNote] : basePrep,
-        steps: d.steps[safeLang] || d.steps['zh-HK'],
+        steps: rawSteps.map((st) => ({
+          ...st,
+          anim: st.anim || inferStepAnim(st.instruction, st.heat),
+        })),
         donenessSummary: pick(d.donenessSummary),
       };
     }),
@@ -1898,10 +1949,34 @@ export function generateDemoMenuPlan(payload) {
     dishSpecs = [],
     timeBudget = 30,
     servings = '2',
+    excludeIds = [],
+    slotRecipeIds = {},
   } = payload;
 
   const safeServings = ['1', '2', '3-4', '5-7'].includes(String(servings)) ? String(servings) : '2';
   const servingsMeta = getServingsMeta(safeServings);
+  const { homeKeys, inStockPantryKeys, outOfStockPantryKeys } = buildUserKeySets(rawIngredients, pantry);
+  const usedIds = new Set(Array.isArray(excludeIds) ? excludeIds : []);
+  const usedProteinGroups = new Set();
+
+  const wrapCuratedDish = (recipe, slot, soyInStock) => ({
+    _curated: recipe,
+    _homeKeys: homeKeys,
+    _inStockPantryKeys: inStockPantryKeys,
+    id: recipe.id,
+    slot,
+    resolvedCuisine: recipe.cuisine,
+    spicy: recipe.spicy,
+    totalMinutes: recipe.min,
+    proteinGroup: recipe.g || null,
+    soyMissing: !soyInStock && recipe.ing.some(([k]) => k === 'soy_sauce'),
+    name: {
+      'zh-HK': recipe.name[0],
+      en: recipe.name[1],
+      id: recipe.name[2],
+      tl: recipe.name[3],
+    },
+  });
 
   // 1. Classify user ingredients
   const classified = rawIngredients
@@ -2112,58 +2187,128 @@ export function generateDemoMenuPlan(payload) {
     const specVeg = getSpec('veg');
     const specSoup = getSpec('soup');
 
-    const main1Dish = buildMainDish({
+    const pickedMain1 = pickBestCuratedRecipe({
       slot: 'main1',
-      protein: main1Protein,
-      userQuantity: main1Protein.quantity,
-      proteinSource: main1Source,
-      pairOnion: onions[0] || null,
-      pairTomato: tomatoes[0] || null,
       requestedCuisine: spec1.cuisine,
       spicy: Boolean(spec1.spicy),
       timeBudget,
-      soyStatus,
-      sugarStatus,
-      garlicStatus,
-      gingerStatus,
+      preferredProteinGroup: main1Protein?.proteinGroup || null,
+      excludeIds: usedIds,
+      excludeProteinGroups: usedProteinGroups,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.main1 || null,
     });
+    if (pickedMain1) {
+      usedIds.add(pickedMain1.id);
+      if (pickedMain1.g) usedProteinGroups.add(pickedMain1.g);
+    }
 
-    const main2Dish = buildMainDish({
+    const pickedMain2 = pickBestCuratedRecipe({
       slot: 'main2',
-      protein: main2Protein,
-      userQuantity: main2Protein.quantity,
-      proteinSource: main2Source,
-      pairOnion: null,
-      pairTomato: tomatoes[0] || null,
       requestedCuisine: spec2.cuisine,
       spicy: Boolean(spec2.spicy),
       timeBudget,
-      soyStatus,
-      sugarStatus,
-      garlicStatus,
-      gingerStatus,
+      preferredProteinGroup: main2Protein?.proteinGroup || null,
+      excludeIds: usedIds,
+      excludeProteinGroups: usedProteinGroups,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.main2 || null,
     });
+    if (pickedMain2) {
+      usedIds.add(pickedMain2.id);
+      if (pickedMain2.g) usedProteinGroups.add(pickedMain2.g);
+    }
 
-    const vegDish = buildVegDish({
-      veg: vegItem,
-      userQuantity: vegItem.quantity,
-      vegSource,
+    const pickedVeg = pickBestCuratedRecipe({
+      slot: 'veg',
       requestedCuisine: specVeg.cuisine,
       spicy: Boolean(specVeg.spicy),
-      soyStatus,
-      garlicStatus,
+      timeBudget,
+      excludeIds: usedIds,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.veg || null,
     });
+    if (pickedVeg) usedIds.add(pickedVeg.id);
 
-    const soupDish = buildSoupDish({
-      tomato: tomatoes[0] || null,
-      egg: eggs[0] || null,
-      onion: onions[0] || null,
-      rootVeg: rootVegs[0] || null,
+    const pickedSoup = pickBestCuratedRecipe({
+      slot: 'soup',
       requestedCuisine: specSoup.cuisine,
       spicy: Boolean(specSoup.spicy),
       timeBudget,
-      sugarStatus,
+      excludeIds: usedIds,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.soup || null,
     });
+    if (pickedSoup) usedIds.add(pickedSoup.id);
+
+    const main1Dish = pickedMain1
+      ? wrapCuratedDish(pickedMain1, 'main1', soyStatus.inStock)
+      : buildMainDish({
+          slot: 'main1',
+          protein: main1Protein,
+          userQuantity: main1Protein.quantity,
+          proteinSource: main1Source,
+          pairOnion: onions[0] || null,
+          pairTomato: tomatoes[0] || null,
+          requestedCuisine: spec1.cuisine,
+          spicy: Boolean(spec1.spicy),
+          timeBudget,
+          soyStatus,
+          sugarStatus,
+          garlicStatus,
+          gingerStatus,
+        });
+
+    const main2Dish = pickedMain2
+      ? wrapCuratedDish(pickedMain2, 'main2', soyStatus.inStock)
+      : buildMainDish({
+          slot: 'main2',
+          protein: main2Protein,
+          userQuantity: main2Protein.quantity,
+          proteinSource: main2Source,
+          pairOnion: null,
+          pairTomato: tomatoes[0] || null,
+          requestedCuisine: spec2.cuisine,
+          spicy: Boolean(spec2.spicy),
+          timeBudget,
+          soyStatus,
+          sugarStatus,
+          garlicStatus,
+          gingerStatus,
+        });
+
+    const vegDish = pickedVeg
+      ? wrapCuratedDish(pickedVeg, 'veg', soyStatus.inStock)
+      : buildVegDish({
+          veg: vegItem,
+          userQuantity: vegItem.quantity,
+          vegSource,
+          requestedCuisine: specVeg.cuisine,
+          spicy: Boolean(specVeg.spicy),
+          soyStatus,
+          garlicStatus,
+        });
+
+    const soupDish = pickedSoup
+      ? wrapCuratedDish(pickedSoup, 'soup', soyStatus.inStock)
+      : buildSoupDish({
+          tomato: tomatoes[0] || null,
+          egg: eggs[0] || null,
+          onion: onions[0] || null,
+          rootVeg: rootVegs[0] || null,
+          requestedCuisine: specSoup.cuisine,
+          spicy: Boolean(specSoup.spicy),
+          timeBudget,
+          sugarStatus,
+        });
 
     dishes.push(main1Dish, main2Dish, vegDish, soupDish);
   } else {
@@ -2239,31 +2384,62 @@ export function generateDemoMenuPlan(payload) {
     const specMain = getSpec('main1') || getSpec('main');
     const specVeg = getSpec('veg');
 
-    const mainDish = buildMainDish({
+    const pickedMain = pickBestCuratedRecipe({
       slot: 'main',
-      protein: mainProtein,
-      userQuantity: mainProtein.quantity,
-      proteinSource: mainSource,
-      pairOnion: onions[0] || null,
-      pairTomato: tomatoes[0] || null,
       requestedCuisine: specMain.cuisine,
       spicy: Boolean(specMain.spicy),
       timeBudget,
-      soyStatus,
-      sugarStatus,
-      garlicStatus,
-      gingerStatus,
+      preferredProteinGroup: mainProtein?.proteinGroup || null,
+      excludeIds: usedIds,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.main || slotRecipeIds?.main1 || null,
     });
+    if (pickedMain) usedIds.add(pickedMain.id);
 
-    const vegDish = buildVegDish({
-      veg: vegItem,
-      userQuantity: vegItem.quantity,
-      vegSource,
+    const pickedVeg2 = pickBestCuratedRecipe({
+      slot: 'veg',
       requestedCuisine: specVeg.cuisine,
       spicy: Boolean(specVeg.spicy),
-      soyStatus,
-      garlicStatus,
+      timeBudget,
+      excludeIds: usedIds,
+      homeKeys,
+      inStockPantryKeys,
+      outOfStockPantryKeys,
+      forcedRecipeId: slotRecipeIds?.veg || null,
     });
+    if (pickedVeg2) usedIds.add(pickedVeg2.id);
+
+    const mainDish = pickedMain
+      ? wrapCuratedDish(pickedMain, 'main', soyStatus.inStock)
+      : buildMainDish({
+          slot: 'main',
+          protein: mainProtein,
+          userQuantity: mainProtein.quantity,
+          proteinSource: mainSource,
+          pairOnion: onions[0] || null,
+          pairTomato: tomatoes[0] || null,
+          requestedCuisine: specMain.cuisine,
+          spicy: Boolean(specMain.spicy),
+          timeBudget,
+          soyStatus,
+          sugarStatus,
+          garlicStatus,
+          gingerStatus,
+        });
+
+    const vegDish = pickedVeg2
+      ? wrapCuratedDish(pickedVeg2, 'veg', soyStatus.inStock)
+      : buildVegDish({
+          veg: vegItem,
+          userQuantity: vegItem.quantity,
+          vegSource,
+          requestedCuisine: specVeg.cuisine,
+          spicy: Boolean(specVeg.spicy),
+          soyStatus,
+          garlicStatus,
+        });
 
     dishes.push(mainDish, vegDish);
   }
@@ -2386,24 +2562,13 @@ export function generateDemoMenuPlan(payload) {
     });
   }
 
-  // 4. Build parallel full-meal cooking order (+ gentle rice cooker cue if 米 is in stock!)
-  const { estimatedTotalMinutes, order } = buildCookingOrder({
+  // 4. Build concise parallel full-meal cooking order (+ rice cooker cue if 米 is in stock)
+  const { estimatedTotalMinutes, order } = buildCompactCookingOrder({
     mealType,
     timeBudget,
     dishes,
+    riceInStock: riceStatus.inStock,
   });
-
-  if (riceStatus.inStock && order.length > 0) {
-    order[0] = {
-      ...order[0],
-      detail: {
-        'zh-HK': `（如需配白飯，第一步先洗米落電飯煲撳掣煮飯！）${order[0].detail['zh-HK']}`,
-        en: `(If serving with steamed rice, rinse rice and start the rice cooker first!) ${order[0].detail.en}`,
-        id: `(Jika disajikan dengan nasi, cuci beras dan nyalakan rice cooker dulu!) ${order[0].detail.id}`,
-        tl: `(Kung may kanin, magsaing muna sa rice cooker bago maghiwa!) ${order[0].detail.tl}`,
-      },
-    };
-  }
 
   const shortageDetected = shoppingList.length > 0;
   const sZh = servingsMeta.labels['zh-HK'];
@@ -2414,31 +2579,31 @@ export function generateDemoMenuPlan(payload) {
   const menuTitle =
     mealType === '3_1'
       ? {
-          'zh-HK': `今晚三餸一湯（${sZh}）・${estimatedTotalMinutes} 分鐘開飯`,
-          en: `Tonight's 3-Dish + Soup (${sEn}) · ${estimatedTotalMinutes} mins`,
-          id: `Menu 3 Lauk + 1 Sup (${sId}) · ${estimatedTotalMinutes} Menit`,
-          tl: `Hapunan: 3 Ulam + 1 Sabaw (${sTl}) · ${estimatedTotalMinutes} Minuto`,
+          'zh-HK': `三餸一湯・${sZh}・約 ${estimatedTotalMinutes} 分鐘`,
+          en: `3 Dishes + Soup · ${sEn} · ~${estimatedTotalMinutes} min`,
+          id: `3 Lauk + 1 Sup · ${sId} · ~${estimatedTotalMinutes} mnt`,
+          tl: `3 Ulam + 1 Sabaw · ${sTl} · ~${estimatedTotalMinutes} min`,
         }
       : {
-          'zh-HK': `今晚兩個餸（${sZh}）・${estimatedTotalMinutes} 分鐘輕盈晚餐`,
-          en: `Tonight's 2-Dish Dinner (${sEn}) · ${estimatedTotalMinutes} mins`,
-          id: `Menu 2 Lauk (${sId}) · ${estimatedTotalMinutes} Menit`,
-          tl: `Hapunan: 2 Ulam (${sTl}) · ${estimatedTotalMinutes} Minuto`,
+          'zh-HK': `兩個餸・${sZh}・約 ${estimatedTotalMinutes} 分鐘`,
+          en: `2 Dishes · ${sEn} · ~${estimatedTotalMinutes} min`,
+          id: `2 Lauk · ${sId} · ~${estimatedTotalMinutes} mnt`,
+          tl: `2 Ulam · ${sTl} · ~${estimatedTotalMinutes} min`,
         };
 
   const summary = {
     'zh-HK': shortageDetected
-      ? `已按屋企現有食材同你揀嘅菜系編排 ${sZh} 餐單，預估新手全餐約 ${estimatedTotalMinutes} 分鐘（上限 ${timeBudget} 分鐘內）。下面已列明需補買項目及免出街替代方案。`
-      : `全部用屋企已有食材同有貨常備品就煮得到！${sZh} 新手友善編排，連醃製同滾湯全餐約 ${estimatedTotalMinutes} 分鐘上枱（嚴守 ${timeBudget} 分鐘上限）。`,
+      ? `${sZh} 精簡食譜（${estimatedTotalMinutes} 分鐘內）。下方列明需補買食材及零購物替代法。`
+      : `現有食材即煮！${sZh} 精簡食譜，約 ${estimatedTotalMinutes} 分鐘開飯。`,
     en: shortageDetected
-      ? `Tailored ${sEn} dinner plan estimated at ${estimatedTotalMinutes} mins (within your ${timeBudget}-min limit). Missing items and zero-shopping swaps are highlighted below.`
-      : `100% cookable with your ingredients and in-stock pantry staples! Beginner-friendly ${sEn} plan finishes in ~${estimatedTotalMinutes} mins (within your ${timeBudget}-min budget).`,
+      ? `Concise ${sEn} plan (~${estimatedTotalMinutes} min). Missing items & zero-shop swaps below.`
+      : `Cookable right now! Concise ${sEn} plan ready in ~${estimatedTotalMinutes} min.`,
     id: shortageDetected
-      ? `Menu ${sId} disesuaikan dengan bahan dan selera Anda, estimasi selesai ${estimatedTotalMinutes} menit (dalam batas ${timeBudget} menit). Daftar belanja tambahan dan alternatif tersedia di bawah.`
-      : `Semua bisa dimasak dengan bahan dan bumbu yang sudah ada di rumah! Rencana ${sId} ramah pemula selesai dalam ~${estimatedTotalMinutes} menit (batas ${timeBudget} menit).`,
+      ? `Menu ringkas ${sId} (~${estimatedTotalMinutes} mnt). Daftar belanja & alternatif di bawah.`
+      : `Langsung masak! Menu ringkas ${sId}, siap ~${estimatedTotalMinutes} mnt.`,
     tl: shortageDetected
-      ? `Naka-customize na hapunan (${sTl}), tinatayang matatapos sa ${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minutong limit). Nakalista sa ibaba ang kulang na sangkap at mga kapalit na hindi na kailangang bilhin.`
-      : `Lahat ay maluluto gamit ang mga sangkap at pampalasang nasa bahay na! Madaling sundan (${sTl}), tapos sa loob ng ~${estimatedTotalMinutes} minuto (pasok sa ${timeBudget} minuto).`,
+      ? `Maikling plano (${sTl}, ~${estimatedTotalMinutes} min). Kulang at kapalit sa ibaba.`
+      : `Handa nang lutuin! Maikling plano (${sTl}), tapos sa ~${estimatedTotalMinutes} min.`,
   };
 
   const internalMenu = {
@@ -2455,7 +2620,7 @@ export function generateDemoMenuPlan(payload) {
     dishes,
     mode: 'demo',
     provider: 'demo',
-    model: 'hk-culinary-demo-v2',
+    model: 'hk-culinary-v3',
   };
 
   const translations = {};
