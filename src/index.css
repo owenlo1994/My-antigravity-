@@ -2280,3 +2280,258 @@ img {
 .dish-recipe-card {
   scroll-margin-top: 116px;
 }
+
+/* ==========================================================================
+   v4 Enhancements: Quick Presets, Dietary Chips, Step 2 Pill Fix,
+   Live Servings Bar, Ingredient Check-Off, & Built-In Kitchen Timer
+   ========================================================================== */
+
+.preset-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.preset-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.preset-btn:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-surface-card);
+  transform: translateY(-1px);
+}
+
+.preset-btn-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.preset-btn-sub {
+  font-size: 11.5px;
+  color: var(--color-muted);
+}
+
+/* Dietary Preference Pills */
+.dietary-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.dietary-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.25px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.dietary-chip small {
+  font-size: 11px;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.dietary-chip:hover {
+  border-color: var(--color-primary);
+}
+
+.dietary-chip--active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.dietary-chip--active small {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* Dedicated Step 2 Per-Dish Cuisine Pill (never collides with Library pill) */
+.spec-cuisine-pill {
+  padding: 6px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-body);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+}
+
+.spec-cuisine-pill:hover {
+  border-color: var(--color-primary);
+}
+
+.spec-cuisine-pill--selected {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+/* Step 3 Live Servings Bar */
+.step3-servings-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-hairline-soft);
+}
+
+.step3-servings-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+/* Tap-to-Tick Ingredients */
+.ing-compact-btn {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), opacity var(--transition-fast);
+}
+
+.ing-compact-btn:hover {
+  border-color: var(--color-primary);
+}
+
+.ing-compact-chip--done {
+  opacity: 0.62;
+  background-color: var(--color-canvas);
+}
+
+.ing-compact-chip--done .ing-compact-name {
+  text-decoration: line-through;
+  color: var(--color-muted);
+}
+
+.ing-check-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid var(--color-muted-soft);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  background-color: var(--color-surface-ivory);
+  color: var(--color-on-primary);
+}
+
+.ing-check-dot--done {
+  background-color: var(--color-accent-teal);
+  border-color: var(--color-accent-teal);
+}
+
+/* Built-In Kitchen Step Timer */
+.kitchen-timer-bar {
+  position: sticky;
+  top: 104px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  box-shadow: 0 8px 20px rgba(20, 20, 19, 0.16);
+}
+
+.kitchen-timer-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.kitchen-timer-clock {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-accent-amber);
+  letter-spacing: 0.03em;
+}
+
+.kitchen-timer-label {
+  font-size: 12.5px;
+  color: rgba(250, 249, 245, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kitchen-timer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.kitchen-timer-bar .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--color-canvas);
+  padding: 5px 8px;
+}
+
+.kitchen-timer-bar .btn-icon {
+  color: var(--color-canvas);
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+}
+
+.meta-timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-hairline);
+  background-color: var(--color-surface-ivory);
+  color: var(--color-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: all var(--transition-fast);
+}
+
+.meta-timer-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary-active);
+}
+
+.meta-timer-btn--active {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-accent-amber);
+}
+
+@media (max-width: 600px) {
+  .preset-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kitchen-timer-bar {
+    top: 112px;
+    padding: 8px 10px;
+  }
+}

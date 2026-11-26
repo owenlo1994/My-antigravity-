@@ -184,6 +184,7 @@ export function localizeCuratedRecipe(
       instruction: s.t[idx],
       heat: (HEAT_SHORT[s.h] || HEAT_SHORT.med)[idx],
       duration: `${s.m} ${MIN_UNIT[idx]}`,
+      durationMinutes: s.m,
       donenessCue: s.c[idx],
       anim: s.a,
     })),

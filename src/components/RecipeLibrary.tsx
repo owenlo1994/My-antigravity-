@@ -129,9 +129,9 @@ export function RecipeLibrary({
           <BookOpen size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
           六大菜系精選食譜庫・每步配 3D 模型
         </p>
-        <h1 className="page-title">精簡家常食譜庫（{catalog?.total ?? 64} 款）</h1>
+        <h1 className="page-title">精簡家常食譜庫（{catalog?.total ?? 100} 款）</h1>
         <p className="page-desc">
-          每款菜系均收錄多道地道家常食譜，精簡字句、配實拍食物相片及 3D 點線步驟動畫。
+          6 大菜系地道家常食譜，精簡字句、配實拍相片及 3D 點線步驟模型。
         </p>
       </section>
 
@@ -145,7 +145,7 @@ export function RecipeLibrary({
             className="text-input library-search-input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜尋菜名或食材（例：雞翼、魚、番茄、咖喱）"
+            placeholder="搜尋菜名或食材（例：雞翼、三文魚、咖喱、番茄）"
           />
           {query && (
             <button
@@ -168,7 +168,7 @@ export function RecipeLibrary({
             className={`cuisine-pill ${cuisine === 'all' ? 'cuisine-pill--active' : ''}`}
             onClick={() => setCuisine('all')}
           >
-            全部 <span>{catalog?.total ?? 64}</span>
+            全部 <span>{catalog?.total ?? 100}</span>
           </button>
           {(catalog?.cuisines || []).map((c) => (
             <button

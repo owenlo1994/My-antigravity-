@@ -109,4 +109,64 @@ r('chicken-tinola', 'soup', 0, 40, 'yue_soup',
     'mix off 1|熄火拌入菠菜|Off heat, stir in spinach|Matikan api, aduk bayam|Patayin ang apoy, ihalo ang spinach|菜葉剛軟|Leaves wilted|Daun layu|Lanta ang dahon',
   ]);
 
+r('lemongrass-chicken', 'main:chicken', 0, 24, 'b',
+  '越式香茅煎雞扒|Vietnamese Lemongrass Chicken|Ayam Serai Vietnam|Manok sa Tanglad ala Vietnam',
+  '香茅魚露焦香，清爽不膩|Fragrant lemongrass, crisp seared|Serai harum, panggang renyah|Mabangong tanglad, malutong',
+  'chicken_thigh:320 lemongrass:2 garlic:3 fish_sauce:1.5 sugar:1.5 lime:0.5 oil:1.5',
+  [
+    'mix off 6|香茅白色部分切極幼，拌蒜魚露糖醃雞 5 分鐘|Mince white lemongrass; marinate chicken with garlic, fish sauce, sugar|Cincang halus serai; marinasi ayam dengan bawang, kecap ikan, gula|Tadtarin ang tanglad; ibabad manok sa bawang, patis, asukal|均勻裹味|Evenly coated|Bumbu merata|Pantay ang timpla',
+    'sear med 10|皮向下中火煎 6 分鐘，翻面 4 分鐘|Sear skin-down 6 min on medium; flip 4 min|Panggang sisi kulit 6 menit; balik 4 menit|Iprito balat sa ibaba 6 minuto; baligtarin 4 minuto|表皮焦香金黃|Golden caramelized skin|Kulit karamel keemasan|Ginintuan at tustado',
+    'plate off 1|切件，擠青檸汁上碟|Slice and squeeze fresh lime over|Iris dan peras jeruk nipis|Hiwain at pigaan ng dayap|肉汁清澈|Juices run clear|Kaldu bening|Malinaw ang katas',
+  ]);
+
+r('pineapple-chili-shrimp', 'main:seafood', 1, 16, 'b',
+  '泰式菠蘿辣炒蝦|Thai Spicy Pineapple Shrimp|Udang Tumis Nanas Pedas|Maanghang na Hipon at Pinya',
+  '酸甜微辣，十分鐘快炒|Sweet tangy spicy, 10-min wok|Manis asam pedas, 10 menit|Matamis-maasim-maanghang, 10 minuto',
+  'shrimp:260 pineapple:150 bell_pepper:0.5 red_chili:2 garlic:3 fish_sauce:1.5 sweet_chili_sauce:2 oil:1.5',
+  [
+    'cut off 4|蝦印乾；菠蘿甜椒切 2.5 厘米塊|Pat shrimp dry; cut pineapple, pepper 2.5 cm|Keringkan udang; potong nanas, paprika 2,5 cm|Patuyuin hipon; hiwain pinya at sili 2.5 cm|大小一致|Even chunks|Potongan rata|Pantay ang hiwa',
+    'sear high 2|大火快炒蝦仁至八成熟盛起|Sear shrimp on high until 80% pink; set aside|Tumis udang api besar 80% matang; sisihkan|Igisa hipon hanggang 80% rosas; itabi|微捲轉紅|Lightly curled pink|Merah muda|Bahagyang nakakulot',
+    'stirfry high 4|爆蒜辣椒，炒菠蘿甜椒，回蝦加魚露甜辣醬|Fry garlic, chili; toss pineapple, pepper, shrimp, sauces|Tumis bawang, cabai; aduk nanas, paprika, udang, saus|Igisa bawang, sili; ihalo pinya, sili, hipon, sarsa|汁亮裹蝦|Glossy coated|Mengilap terbalut|Makintab ang sarsa',
+  ]);
+
+r('bistek-tagalog', 'main:beef', 0, 22, 'b',
+  '菲式青檸洋蔥牛扒|Filipino Bistek Tagalog|Bistik Sapi Bawang Filipina|Bistek Tagalog',
+  '醬油青檸香，洋蔥軟甜|Citrus-soy beef with sweet onion rings|Sapi kecap jeruk, bawang manis|Baka sa toyo at kalamansi',
+  'beef_slice:280 onion:1.5 soy_sauce:3 lime:1.5 garlic:3 black_pepper:0.5 water:80 oil:2',
+  [
+    'mix off 6|牛肉加豉油青檸汁蒜黑椒醃 5 分鐘；洋蔥切圈|Marinate beef in soy, lime, garlic, pepper 5 min; slice onion rings|Marinasi sapi kecap, jeruk, bawang 5 menit; iris bawang bulat|Ibabad baka sa toyo, dayap, bawang 5 minuto; hiwain sibuyas|洋蔥成圈|Clean onion rings|Cincin bawang rapi|Pabilog ang sibuyas',
+    'sear high 4|大火煎牛肉每面 1.5 分鐘盛起|Sear beef 1.5 min per side on high; remove|Goreng sapi 1,5 menit tiap sisi; angkat|Iprito baka 1.5 minuto bawat gilid; hanguin|邊緣焦香|Edges browned|Pinggir kecokelatan|Kayumanggi ang gilid',
+    'simmer med 5|原鑊炒軟洋蔥圈，倒醃汁加水滾 2 分鐘回牛肉|Soften onions; add marinade, water 2 min; return beef|Tumis bawang; tuang bumbu, air 2 menit; masukkan sapi|Palambutin sibuyas; lagyan ng pinagbabaran, tubig; ibalik baka|汁濃酸香|Savory tangy glaze|Saus gurih asam|Malasa at maasim',
+  ]);
+
+r('ayam-kecap', 'main:chicken', 0, 28, 'b',
+  '印尼甜醬油雞|Indonesian Ayam Kecap|Ayam Masak Kecap Manis|Indonesian Ayam Kecap',
+  '甜醬油濃香，小朋友最愛|Rich sweet soy glaze, family hit|Kecap manis legit, favorit keluarga|Matamis na toyo, paborito ng pamilya',
+  'chicken_thigh:320 kecap_manis:3 shallot:4 garlic:3 ginger:2 tomato:1 lime:0.5 water:100 oil:1.5',
+  [
+    'sear medHigh 7|雞切塊煎至表面金黃|Cut chicken chunks; brown outside on medium-high|Potong ayam; goreng hingga luar keemasan|Hiwain ang manok; iprito hanggang ginintuan|外皮金黃|Golden outside|Luar keemasan|Ginintuan sa labas',
+    'stirfry med 3|下乾蔥蒜薑番茄炒軟|Sauté shallots, garlic, ginger, tomato until soft|Tumis bawang merah, putih, jahe, tomat|Igisa sibuyas, bawang, luya, kamatis|番茄出汁|Tomato softened|Tomat lembut|Malambot ang kamatis',
+    'simmer medLow 12|加甜醬油及水，蓋蓋燜 12 分鐘，擠青檸|Add kecap manis, water; cover 12 min; squeeze lime|Tambah kecap manis, air; tutup 12 menit; jeruk nipis|Idagdag matamis na toyo, tubig; 12 minuto; dayap|汁深亮稠|Dark glossy glaze|Saus gelap kental|Maitim at malapot',
+  ]);
+
+r('malay-curry-veg', 'veg', 1, 20, 'sea_main_a',
+  '馬來椰汁咖喱雜菜|Malay Coconut Curry Veg|Sayur Kari Santan Melayu|Gulay sa Gata at Curry',
+  '椰奶咖喱香，撈飯一流|Creamy spiced veg over rice|Sayur kari santan gurih|Gulay sa gata at pampalasa',
+  'cabbage:200 long_bean:120 carrot:0.5 tofu_puff:6 curry_paste:1.5 coconut_milk:200 water:100 salt:0.5 oil:1',
+  [
+    'cut off 4|椰菜切塊；豆角切段；紅蘿蔔切片|Cut cabbage chunks, long beans lengths, carrot slices|Potong kol, kacang panjang, iris wortel|Hiwain repolyo, sitaw, karot|大小一致|Even cuts|Potongan rata|Pantay ang hiwa',
+    'stirfry med 3|油炒香咖喱醬至冒油香|Fry curry paste in oil until aromatic|Tumis pasta kari hingga harum|Igisa ang curry paste hanggang mabango|紅油泛香|Aromatic oil splits|Minyak rempah keluar|Mabangong langis',
+    'simmer med 10|加椰奶水、紅蘿蔔豆角煮 5 分鐘，下椰菜豆卜再 4 分鐘|Add coconut milk, water, carrot, beans 5 min; cabbage, tofu 4 min|Tambah santan, air, wortel, kacang 5 menit; kol, tahu 4 menit|Gata, tubig, karot, sitaw 5 minuto; repolyo, tofu 4 minuto|菜軟豆卜吸汁|Veg tender, tofu soaked|Empuk meresap|Malambot at malasa',
+  ]);
+
+r('tom-kha-gai', 'soup', 0, 22, 'sea_soup',
+  '泰式椰汁南薑雞湯|Thai Tom Kha Gai Soup|Sup Ayam Santan Tom Kha|Thai Tom Kha na Sabaw',
+  '奶香酸甜不辣，暖胃一流|Creamy galangal coconut, mild|Santan lengkuas lembut tidak pedas|Malinamnam na gata, hindi maanghang',
+  'chicken_thigh:200 coconut_milk:250 mushroom:120 lemongrass:2 galangal:5 lime_leaf:4 lime:1 fish_sauce:2 water:450',
+  [
+    'cut off 4|雞切薄片；香茅拍扁；南薑切片；菇切半|Slice chicken thin; bruise lemongrass; slice galangal; halve mushrooms|Iris ayam tipis; memarkan serai; iris lengkuas; belah jamur|Hiwain manok manipis; dikdikin tanglad; hiwain galangal, kabute|肉片薄勻|Thin even slices|Irisan tipis rata|Manipis at pantay',
+    'simmer med 7|煲滾水、香茅、南薑、青檸葉 5 分鐘|Simmer water, lemongrass, galangal, lime leaves 5 min|Didihkan air, serai, lengkuas, daun jeruk 5 menit|Pakuluan tubig, tanglad, galangal, dahon 5 minuto|湯香四溢|Herbal aroma rises|Aroma rempah harum|Mabango ang sabaw',
+    'simmer medLow 8|加椰奶雞片菇煮 6 分鐘，熄火下魚露青檸汁|Add coconut milk, chicken, mushrooms 6 min; off heat fish sauce, lime|Tambah santan, ayam, jamur 6 menit; matikan, kecap ikan, jeruk|Gata, manok, kabute 6 minuto; patayin, patis at dayap|微滾不油水分離|Creamy smooth broth|Kuah lembut merata|Malinamnam at makinis',
+  ]);
+
 export const recipes = r.list;

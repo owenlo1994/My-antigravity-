@@ -4,15 +4,19 @@ import {
   Check,
   Clock,
   Flame,
+  HeartHandshake,
   Sparkles,
   Users,
   UtensilsCrossed,
+  Zap,
 } from 'lucide-react';
 import {
   CUISINE_OPTIONS,
+  DIETARY_OPTIONS,
   SERVINGS_OPTIONS,
   TIME_OPTIONS,
   type CuisineOption,
+  type DietaryOption,
   type DishSlot,
   type DishSpec,
   type IngredientItem,
@@ -22,6 +26,8 @@ import {
   type TimeBudget,
 } from '../types';
 
+export type QuickPresetId = 'weeknight_quick' | 'hk_classic' | 'weekend_global';
+
 interface Step2PreferencesProps {
   ingredients: IngredientItem[];
   pantry: PantryItem[];
@@ -29,6 +35,9 @@ interface Step2PreferencesProps {
   onChangeMealType: (next: MealType) => void;
   servings: ServingsOption;
   onChangeServings: (next: ServingsOption) => void;
+  dietary: DietaryOption[];
+  onToggleDietary: (opt: DietaryOption) => void;
+  onApplyPreset: (preset: QuickPresetId) => void;
   dishSpecs: DishSpec[];
   onChangeDishSpec: (slot: DishSlot, patch: Partial<Pick<DishSpec, 'cuisine' | 'spicy'>>) => void;
   timeBudget: TimeBudget;
@@ -39,6 +48,12 @@ interface Step2PreferencesProps {
   onGenerate: () => void;
 }
 
+const QUICK_PRESETS: { id: QuickPresetId; label: string; sub: string }[] = [
+  { id: 'weeknight_quick', label: '放工 30 分鐘快煮', sub: '兩餸・2人・唔辣' },
+  { id: 'hk_classic', label: '經典三餸一湯', sub: '港式住家・30分鐘' },
+  { id: 'weekend_global', label: '異國週末大餐', sub: '日＋意＋東南亞・1小時' },
+];
+
 export function Step2Preferences({
   ingredients,
   pantry,
@@ -46,6 +61,9 @@ export function Step2Preferences({
   onChangeMealType,
   servings,
   onChangeServings,
+  dietary,
+  onToggleDietary,
+  onApplyPreset,
   dishSpecs,
   onChangeDishSpec,
   timeBudget,
@@ -60,24 +78,24 @@ export function Step2Preferences({
 
   return (
     <div>
-      <section className="page-hero">
-        <p className="page-eyebrow">第二頁・餐單偏好</p>
+      <section className="page-hero page-hero--compact">
+        <p className="page-eyebrow">第二頁・揀口味</p>
         <h1 className="page-title">今餐想點食？</h1>
         <p className="page-desc">
-          揀好今餐煮幾多道餸、幾多人食、每道菜嘅菜系同辣度，再揀你嘅時間預算，即時自動換算份量生成食譜。
+          一按快捷組合，或自訂份量、飲食要求、每道菜菜系同時間上限。
         </p>
       </section>
 
       {/* Compact Context Bar from Step 1 */}
       <div className="context-strip">
         <div className="context-strip-text">
-          <strong>已確認食材（{ingredients.length} 樣）：</strong>
+          <strong>食材（{ingredients.length}）：</strong>
           {ingredients.length > 0
             ? ingredients.map((i) => (i.quantity ? `${i.name}(${i.quantity})` : i.name)).join('、')
-            : '暫未輸入食材（系統會建議補買清單）'}
+            : '未輸入（系統自動附補買清單）'}
           {outOfStockPantry.length > 0 && (
-            <div style={{ marginTop: 4, color: 'var(--color-amber-ink)' }}>
-              常備品已用完：{outOfStockPantry.map((p) => p.name).join('、')}
+            <div style={{ marginTop: 3, color: 'var(--color-amber-ink)' }}>
+              已用完：{outOfStockPantry.map((p) => p.name).join('、')}
             </div>
           )}
         </div>
@@ -87,9 +105,34 @@ export function Step2Preferences({
           onClick={onBack}
           style={{ flexShrink: 0 }}
         >
-          修改食材
+          改食材
         </button>
       </div>
+
+      {/* 0. One-Tap Quick Presets */}
+      <section className="surface-soft-card" aria-label="一按快捷組合" style={{ padding: 14 }}>
+        <div className="section-header" style={{ marginBottom: 8 }}>
+          <h2 className="section-title" style={{ fontSize: 16 }}>
+            <Zap size={16} style={{ color: 'var(--color-primary)' }} />
+            一按懶人組合
+          </h2>
+          <span className="section-meta">隨時微調</span>
+        </div>
+        <div className="preset-grid">
+          {QUICK_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              data-testid={`preset-${p.id}`}
+              className="preset-btn"
+              onClick={() => onApplyPreset(p.id)}
+            >
+              <span className="preset-btn-title">{p.label}</span>
+              <span className="preset-btn-sub">{p.sub}</span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* 1. Meal Format */}
       <section className="surface-card" aria-label="餐單規格二選一">
@@ -98,7 +141,7 @@ export function Step2Preferences({
             <UtensilsCrossed size={19} style={{ color: 'var(--color-primary)' }} />
             餐單規格
           </h2>
-          <span className="section-meta">已選 {activeServingOpt.label}</span>
+          <span className="section-meta">{activeServingOpt.label}</span>
         </div>
 
         <div className="meal-format-grid" role="radiogroup" aria-label="餐單規格">
@@ -119,7 +162,7 @@ export function Step2Preferences({
               )}
             </div>
             <p className="choice-card-desc" style={{ margin: 0 }}>
-              兩道不同嘅肉類或魚類主菜 ＋ 一碟菜 ＋ 一款湯，最齊全嘅香港住家飯。
+              兩道不同主菜 ＋ 一碟菜 ＋ 一款湯
             </p>
           </button>
 
@@ -140,24 +183,21 @@ export function Step2Preferences({
               )}
             </div>
             <p className="choice-card-desc" style={{ margin: 0 }}>
-              一道肉類或魚類主菜 ＋ 一碟菜，簡簡單單、快靚正開飯。
+              一道主菜 ＋ 一碟菜，快手輕盈
             </p>
           </button>
         </div>
       </section>
 
-      {/* 1b. Servings Selector (v2: 1人份, default 2人份, 3-4人份, 5-7人份) */}
+      {/* 1b. Servings Selector */}
       <section className="surface-soft-card" aria-label="用餐人數與份量">
-        <div className="section-header">
+        <div className="section-header" style={{ marginBottom: 10 }}>
           <h2 className="section-title">
             <Users size={19} style={{ color: 'var(--color-primary)' }} />
             食譜份量
           </h2>
           <span className="section-meta">自動換算用料</span>
         </div>
-        <p className="helper-note" style={{ marginTop: 0, marginBottom: 12 }}>
-          預設 2 人份，揀好人數後系統會自動按比例調整食材、調味料同湯水份量。
-        </p>
 
         <div className="servings-grid" role="radiogroup" aria-label="食譜份量選擇">
           {SERVINGS_OPTIONS.map((opt) => {
@@ -187,15 +227,43 @@ export function Step2Preferences({
         </div>
       </section>
 
+      {/* 1c. Dietary & Household Preferences (Multi-Select, Optional) */}
+      <section className="surface-soft-card" aria-label="飲食偏好篩選">
+        <div className="section-header" style={{ marginBottom: 10 }}>
+          <h2 className="section-title">
+            <HeartHandshake size={19} style={{ color: 'var(--color-primary)' }} />
+            飲食要求（可複選）
+          </h2>
+          <span className="section-meta">{dietary.length ? `已選 ${dietary.length} 項` : '選填'}</span>
+        </div>
+
+        <div className="dietary-pill-row" role="group" aria-label="飲食要求">
+          {DIETARY_OPTIONS.map((opt) => {
+            const active = dietary.includes(opt.value);
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                data-testid={`dietary-${opt.value}`}
+                aria-pressed={active}
+                className={`dietary-chip ${active ? 'dietary-chip--active' : ''}`}
+                onClick={() => onToggleDietary(opt.value)}
+              >
+                {active && <Check size={12} />}
+                <span>{opt.label}</span>
+                <small>{opt.hint}</small>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* 2. Per-Dish Cuisine & Spiciness */}
       <section className="surface-soft-card" aria-label="每道餸菜系同辣度設定">
-        <div className="section-header">
-          <h2 className="section-title">每道菜獨立菜系同辣度</h2>
+        <div className="section-header" style={{ marginBottom: 10 }}>
+          <h2 className="section-title">每道菜菜系同辣度</h2>
           <span className="section-meta">共 {dishSpecs.length} 道</span>
         </div>
-        <p className="helper-note" style={{ marginTop: 0, marginBottom: 12 }}>
-          每道餸同湯都可以各自配搭口味，例如主菜一揀廣東菜唔辣，主菜二揀日本菜或東南亞菜辣。
-        </p>
 
         <div className="dish-spec-list">
           {dishSpecs.map((spec) => (
@@ -238,7 +306,7 @@ export function Step2Preferences({
                       key={cuisine}
                       type="button"
                       data-testid={`cuisine-${spec.slot}-${cuisine}`}
-                      className={`cuisine-pill ${selected ? 'cuisine-pill--selected' : ''}`}
+                      className={`spec-cuisine-pill ${selected ? 'spec-cuisine-pill--selected' : ''}`}
                       aria-pressed={selected}
                       onClick={() => onChangeDishSpec(spec.slot, { cuisine })}
                     >
@@ -252,20 +320,17 @@ export function Step2Preferences({
         </div>
       </section>
 
-      {/* 3. Time Budget */}
-      <section className="surface-card" aria-label="煮食時間預算三選一">
-        <div className="section-header">
+      {/* 3. Total Beginner Cooking Time Budget */}
+      <section className="surface-card" aria-label="新手總煮食時間預算">
+        <div className="section-header" style={{ marginBottom: 10 }}>
           <h2 className="section-title">
             <Clock size={19} style={{ color: 'var(--color-primary)' }} />
-            煮食時間上限
+            全餐時間上限
           </h2>
-          <span className="section-meta">新手全餐計</span>
+          <span className="section-meta">連醃製同滾湯</span>
         </div>
-        <p className="helper-note" style={{ marginTop: 0, marginBottom: 12 }}>
-          以一個新手由備料到全餐上枱嘅時間做上限，已計埋醃製同等候時間。
-        </p>
 
-        <div className="time-grid" role="radiogroup" aria-label="煮食時間預算">
+        <div className="time-grid" role="radiogroup" aria-label="時間預算三選一">
           {TIME_OPTIONS.map((opt) => {
             const selected = timeBudget === opt.value;
             return (
@@ -278,13 +343,13 @@ export function Step2Preferences({
                 className={`time-card ${selected ? 'time-card--selected' : ''}`}
                 onClick={() => onChangeTimeBudget(opt.value)}
               >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                  <span className="time-card-value">{opt.label}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6 }}>
+                  <span className="time-card-label">{opt.label}</span>
                   <span className={`badge ${selected ? 'badge--coral' : 'badge--neutral'}`}>
                     {opt.difficulty}
                   </span>
                 </div>
-                <span className="time-card-detail">{opt.detail}</span>
+                <p className="time-card-detail">{opt.detail}</p>
               </button>
             );
           })}
@@ -292,9 +357,9 @@ export function Step2Preferences({
       </section>
 
       {errorMessage && (
-        <div className="error-alert" role="alert">
-          <AlertTriangle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-          <span>{errorMessage}</span>
+        <div className="vision-banner vision-banner--error" role="alert">
+          <AlertTriangle size={15} style={{ verticalAlign: '-2px', marginRight: 6 }} />
+          {errorMessage}
         </div>
       )}
 
@@ -321,13 +386,13 @@ export function Step2Preferences({
           >
             {isGenerating ? (
               <>
-                <span className="spinner" aria-hidden="true" />
-                <span>正在編排今晚餐單…</span>
+                <span className="spinner" style={{ borderTopColor: '#fff', borderColor: 'rgba(255,255,255,0.35)' }} />
+                <span>生成中…</span>
               </>
             ) : (
               <>
                 <Sparkles size={16} />
-                <span>生成今晚餐單同食譜</span>
+                <span>生成餐單（{activeServingOpt.label}）</span>
               </>
             )}
           </button>

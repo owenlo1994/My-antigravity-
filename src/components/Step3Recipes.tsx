@@ -2,6 +2,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   BookOpen,
+  Check,
   CheckCircle2,
   Clock,
   Copy,
@@ -11,19 +12,25 @@ import {
   Lightbulb,
   ListOrdered,
   MessageCircle,
+  Pause,
+  Play,
   RefreshCw,
+  RotateCcw,
   Shuffle,
   ShoppingBag,
   Sparkles,
+  Timer,
   Users,
   X,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   RECIPE_LANGUAGES,
+  SERVINGS_OPTIONS,
   type DishRecipe,
   type MenuPlan,
   type RecipeLanguage,
+  type ServingsOption,
 } from '../types';
 import {
   buildWhatsAppUrl,
@@ -37,9 +44,11 @@ import { Cooking3DStage } from './Cooking3DStage';
 interface Step3RecipesProps {
   menu: MenuPlan;
   language: RecipeLanguage;
+  servings: ServingsOption;
   isTranslating: boolean;
   fallbackReason?: string;
   onChangeLanguage: (lang: RecipeLanguage) => void;
+  onChangeServings: (next: ServingsOption) => void;
   onBackToStep2: () => void;
   onBackToStep1: () => void;
   onRegenerate: () => void;
@@ -49,12 +58,47 @@ interface Step3RecipesProps {
   onToast: (message: string) => void;
 }
 
+function parseStepMinutes(durationText: string, explicit?: number): number {
+  if (explicit && explicit > 0) return explicit;
+  const m = String(durationText || '').match(/\d+/);
+  return m ? Math.max(1, Number(m[0])) : 3;
+}
+
+function formatClock(totalSeconds: number): string {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function playSoftChime() {
+  try {
+    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.45);
+  } catch {
+    // Ignore audio context blocks
+  }
+}
+
 export function Step3Recipes({
   menu,
   language,
+  servings,
   isTranslating,
   fallbackReason,
   onChangeLanguage,
+  onChangeServings,
   onBackToStep2,
   onBackToStep1,
   onRegenerate,
@@ -67,19 +111,53 @@ export function Step3Recipes({
     null
   );
   const [activeSteps, setActiveSteps] = useState<Record<string, number>>({});
+  const [tickedIngredients, setTickedIngredients] = useState<Record<string, boolean>>({});
+  const [timerState, setTimerState] = useState<{
+    key: string;
+    label: string;
+    remainingSec: number;
+    totalSec: number;
+    running: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!timerState?.running) return;
+    const id = window.setInterval(() => {
+      setTimerState((prev) => {
+        if (!prev || !prev.running) return prev;
+        if (prev.remainingSec <= 1) {
+          playSoftChime();
+          onToast(`⏰ 時間到！${prev.label}`);
+          return { ...prev, remainingSec: 0, running: false };
+        }
+        return { ...prev, remainingSec: prev.remainingSec - 1 };
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [timerState?.running, onToast]);
+
   const ui = RECIPE_UI_STRINGS[language];
   const fullText = formatFullMenuText(menu);
   const fullWhatsAppUrl = buildWhatsAppUrl(fullText);
 
   const handleCopyFull = async () => {
     const ok = await copyToClipboard(fullText);
-    onToast(ok ? '已複製全餐食譜全文！可直接貼上發送。' : '未能自動複製，請手動選取文字。');
+    onToast(ok ? '已複製全餐食譜全文！' : '未能自動複製，請手動選取。');
   };
 
   const handleCopyDish = async (dish: DishRecipe) => {
     const text = formatDishText(dish, language);
     const ok = await copyToClipboard(text);
-    onToast(ok ? `已複製「${dish.name}」食譜！` : '未能自動複製，請手動選取文字。');
+    onToast(ok ? `已複製「${dish.name}」食譜！` : '未能自動複製，請手動選取。');
+  };
+
+  const toggleIngredientTick = (key: string) => {
+    setTickedIngredients((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const startStepTimer = (key: string, label: string, minutes: number) => {
+    const sec = Math.max(10, Math.round(minutes * 60));
+    setTimerState({ key, label, remainingSec: sec, totalSec: sec, running: true });
   };
 
   const renderSourceDot = (source: 'home' | 'pantry' | 'buy') => {
@@ -95,10 +173,10 @@ export function Step3Recipes({
   return (
     <div>
       <section className="page-hero page-hero--compact">
-        <p className="page-eyebrow">第三頁・精簡圖解食譜</p>
+        <p className="page-eyebrow">第三頁・圖解食譜</p>
         <h1 className="page-title">{menu.menuTitle}</h1>
         <p className="page-desc">
-          每道菜附實拍相片＋3D 點線步驟動畫，點選步驟即時睇動作；隨時一按換菜或切換四語。
+          點選步驟睇 3D 動作同開計時器；輕按材料可剔選備料，隨時換菜或切換四語。
         </p>
       </section>
 
@@ -152,11 +230,54 @@ export function Step3Recipes({
         </div>
       )}
 
-      {/* Menu Overview + Quick Jump + Full Meal Share */}
+      {/* Floating Active Kitchen Timer Banner */}
+      {timerState && (
+        <div id="active-kitchen-timer" className="kitchen-timer-bar" role="status" aria-live="polite">
+          <div className="kitchen-timer-left">
+            <Timer size={16} />
+            <span className="kitchen-timer-clock">{formatClock(timerState.remainingSec)}</span>
+            <span className="kitchen-timer-label">{timerState.label}</span>
+          </div>
+          <div className="kitchen-timer-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setTimerState((prev) => (prev ? { ...prev, running: !prev.running } : null))
+              }
+              aria-label={timerState.running ? '暫停計時' : '繼續計時'}
+            >
+              {timerState.running ? <Pause size={13} /> : <Play size={13} />}
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() =>
+                setTimerState((prev) =>
+                  prev ? { ...prev, remainingSec: prev.totalSec, running: false } : null
+                )
+              }
+              aria-label="重設計時"
+            >
+              <RotateCcw size={13} />
+            </button>
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={() => setTimerState(null)}
+              aria-label="關閉計時器"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Menu Overview + Live Servings Switcher + Quick Jump + Share */}
       <section className="menu-overview-card" aria-label="餐單總覽與全餐分享">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 8, flexWrap: 'wrap' }}>
           <span className={`badge ${menu.mode === 'live' ? 'badge--teal' : 'badge--amber'}`}>
-            {menu.mode === 'live' ? `即時 AI (${menu.provider})` : '精選 6 菜系食譜庫'}
+            {menu.mode === 'live' ? `即時 AI (${menu.provider})` : '精選 100 款食譜庫'}
           </span>
           <div style={{ display: 'flex', gap: 6 }}>
             <button
@@ -200,6 +321,23 @@ export function Step3Recipes({
           </span>
         </div>
 
+        {/* Instant Servings Rescale Pills */}
+        <div className="step3-servings-bar" role="group" aria-label="即時調整份量">
+          <span className="step3-servings-label">份量換算：</span>
+          {SERVINGS_OPTIONS.map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              data-testid={`step3-servings-${opt.value}`}
+              disabled={isRegenerating}
+              className={`chip-btn ${servings === opt.value ? 'chip-btn--active' : ''}`}
+              onClick={() => onChangeServings(opt.value)}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
         {/* Dish quick-jump strip */}
         <div className="dish-jump-strip" aria-label="快速跳至各道菜">
           {menu.dishes.map((d) => (
@@ -239,7 +377,7 @@ export function Step3Recipes({
           style={{ width: '100%', marginTop: 8, border: '1px solid var(--color-hairline)' }}
           onClick={() =>
             setWaPreview({
-              title: 'WhatsApp 全餐分享訊息預覽',
+              title: 'WhatsApp 全餐訊息預覽',
               text: fullText,
               url: fullWhatsAppUrl,
             })
@@ -329,7 +467,7 @@ export function Step3Recipes({
               className="dish-recipe-card"
               data-recipe-slot={dish.slot}
             >
-              {/* Header: Badges + Title + Action Bar */}
+              {/* Header: Badges + Title + Swap Action */}
               <header className="dish-recipe-head">
                 <div className="dish-head-top">
                   <div className="dish-badge-row">
@@ -366,7 +504,7 @@ export function Step3Recipes({
                 <p className="dish-summary">{dish.summary}</p>
               </header>
 
-              {/* Visual Media Row: Real Food Photography + Animated 3D Dots & Lines Model */}
+              {/* Dual Visual Panel: Real Dish Photo + Animated 3D Dots & Lines Model */}
               <div className="dual-visual-grid">
                 <div className="dish-photo-frame">
                   {dish.photoUrl && (
@@ -388,23 +526,44 @@ export function Step3Recipes({
                 />
               </div>
 
-              {/* Scannable Compact Ingredients Grid */}
+              {/* Scannable Tap-to-Tick Ingredients Grid */}
               <div className="recipe-subblock">
-                <h3 className="recipe-subhead">{ui.ingredientsTitle}</h3>
+                <div className="steps-header-row">
+                  <h3 className="recipe-subhead" style={{ margin: 0 }}>
+                    {ui.ingredientsTitle}
+                  </h3>
+                  <span className="steps-hint" style={{ color: 'var(--color-muted)' }}>
+                    {language === 'zh-HK' ? '輕按可剔選' : 'Tap to check off'}
+                  </span>
+                </div>
                 <ul className="ing-compact-grid">
-                  {dish.ingredients.map((ing, i) => (
-                    <li key={`${ing.name}-${i}`} className="ing-compact-chip">
-                      <span className="ing-compact-left">
-                        <span className="ing-compact-name">{ing.name}</span>
-                        {renderSourceDot(ing.source)}
-                      </span>
-                      <span className="ing-compact-amt">{ing.amount}</span>
-                    </li>
-                  ))}
+                  {dish.ingredients.map((ing, i) => {
+                    const tickKey = `${dish.id}-${i}`;
+                    const checked = Boolean(tickedIngredients[tickKey]);
+                    return (
+                      <li key={`${ing.name}-${i}`}>
+                        <button
+                          type="button"
+                          className={`ing-compact-chip ing-compact-btn ${checked ? 'ing-compact-chip--done' : ''}`}
+                          onClick={() => toggleIngredientTick(tickKey)}
+                          aria-pressed={checked}
+                        >
+                          <span className="ing-compact-left">
+                            <span className={`ing-check-dot ${checked ? 'ing-check-dot--done' : ''}`} aria-hidden="true">
+                              {checked && <Check size={10} strokeWidth={3} />}
+                            </span>
+                            <span className="ing-compact-name">{ing.name}</span>
+                            {renderSourceDot(ing.source)}
+                          </span>
+                          <span className="ing-compact-amt">{ing.amount}</span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
 
-              {/* Interactive Concise Steps (tap step to drive 3D dots & lines animation) */}
+              {/* Interactive Concise Steps + Built-In Step Timer */}
               <div className="recipe-subblock">
                 <div className="steps-header-row">
                   <h3 className="recipe-subhead" style={{ margin: 0 }}>
@@ -419,6 +578,10 @@ export function Step3Recipes({
                 <ol className="step-list step-list--compact">
                   {dish.steps.map((step, sIdx) => {
                     const isSelected = sIdx === activeIdx;
+                    const stepMin = parseStepMinutes(step.duration, step.durationMinutes);
+                    const stepTimerKey = `${dish.slot}-${dish.id}-${step.stepNumber}`;
+                    const isTimerThis = timerState?.key === stepTimerKey;
+
                     return (
                       <li
                         key={step.stepNumber}
@@ -444,6 +607,24 @@ export function Step3Recipes({
                           <span className="meta-dot-pill meta-dot-pill--teal">
                             <CheckCircle2 size={11} /> {step.donenessCue}
                           </span>
+                          <button
+                            type="button"
+                            data-testid={`timer-btn-${dish.slot}-${step.stepNumber}`}
+                            className={`meta-timer-btn ${isTimerThis ? 'meta-timer-btn--active' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              startStepTimer(stepTimerKey, `${dish.name}・步驟 ${step.stepNumber}`, stepMin);
+                            }}
+                          >
+                            <Timer size={11} />
+                            <span>
+                              {isTimerThis && timerState
+                                ? formatClock(timerState.remainingSec)
+                                : language === 'zh-HK'
+                                  ? `計時 ${stepMin}m`
+                                  : `Timer ${stepMin}m`}
+                            </span>
+                          </button>
                         </div>
                       </li>
                     );
@@ -497,7 +678,7 @@ export function Step3Recipes({
       {/* Modify Shortcut Card */}
       <section className="surface-soft-card" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'space-between', alignItems: 'center' }}>
         <span style={{ fontSize: 13.5, color: 'var(--color-muted)' }}>
-          想轉菜系、調份量，或者喺食譜庫慢慢揀？
+          想轉菜系、飲食要求，或者去食譜庫揀心水菜？
         </span>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button
@@ -514,7 +695,7 @@ export function Step3Recipes({
             className="btn btn-secondary btn-sm"
             onClick={onBackToStep2}
           >
-            改菜系／份量
+            改菜系／要求
           </button>
           <button
             type="button"
@@ -522,7 +703,7 @@ export function Step3Recipes({
             onClick={onOpenLibrary}
           >
             <BookOpen size={14} />
-            瀏覽食譜庫
+            100 款食譜庫
           </button>
         </div>
       </section>
@@ -556,7 +737,7 @@ export function Step3Recipes({
       {menu.mode === 'demo' && (
         <p className="helper-note" style={{ textAlign: 'center', marginTop: 8 }}>
           <AlertTriangle size={13} style={{ verticalAlign: '-2px', marginRight: 4 }} />
-          內置 6 大菜系精簡食譜庫即時生成；亦可於伺服器設定 GEMINI_API_KEY 或 OPENAI_API_KEY 啟用 AI 影像辨識。
+          內置 6 大菜系 100 款圖解食譜即時生成；亦可於 Netlify 後台設定有效 AI 金鑰啟用即時 AI 辨識。
         </p>
       )}
 

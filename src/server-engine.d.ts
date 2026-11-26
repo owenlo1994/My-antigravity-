@@ -1,5 +1,6 @@
 declare module '*culinaryEngine.mjs' {
   import type {
+    DietaryOption,
     DishRecipe,
     DishSpec,
     GenerateMenuResponse,
@@ -22,6 +23,7 @@ declare module '*culinaryEngine.mjs' {
     servings: ServingsOption;
     excludeIds?: string[];
     slotRecipeIds?: Record<string, string>;
+    dietary?: DietaryOption[];
   }): GenerateMenuResponse;
 
   export function recognizeIngredientsDemo(opts?: { fileName?: string }): VisionResponse;
@@ -45,6 +47,7 @@ declare module '*culinaryEngine.mjs' {
     ingredients?: IngredientItem[];
     pantry?: PantryItem[];
     servings?: ServingsOption;
+    dietary?: DietaryOption[];
   }): {
     recipe: { id: string; cuisine: string; g?: string };
     localized: Record<RecipeLanguage, DishRecipe>;

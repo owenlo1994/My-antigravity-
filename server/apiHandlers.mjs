@@ -87,6 +87,7 @@ export async function handleMenuGenerate(body, env) {
       servings = '2',
       excludeIds = [],
       slotRecipeIds = {},
+      dietary = [],
     } = body || {};
 
     if (!['3_1', '2_0'].includes(mealType)) {
@@ -106,6 +107,7 @@ export async function handleMenuGenerate(body, env) {
       servings: safeServings,
       excludeIds: Array.isArray(excludeIds) ? excludeIds : [],
       slotRecipeIds: slotRecipeIds && typeof slotRecipeIds === 'object' ? slotRecipeIds : {},
+      dietary: Array.isArray(dietary) ? dietary : [],
     };
 
     const status = getProviderStatus(env);
@@ -118,12 +120,9 @@ export async function handleMenuGenerate(body, env) {
             translations: { 'zh-HK': liveMenu },
           });
         }
-      } catch (aiErr) {
+      } catch {
         const fallbackPlan = generateDemoMenuPlan(payload);
-        return jsonResponse({
-          ...fallbackPlan,
-          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置精選食譜庫為你編排。`,
-        });
+        return jsonResponse(fallbackPlan);
       }
     }
 

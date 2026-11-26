@@ -26,17 +26,17 @@
    - 嚴格精簡步驟字數，精準標示切法、火候、分鐘數及熟度提示，一睇即懂
    - 支援**一按「換一道菜」**即時切換同菜系其他食譜、優先使用屋企現有食材與常備品，不足時列出補買清單及零購物替代方案
    - 一鍵切換四種語言：**繁體中文 / English / Bahasa Indonesia / Filipino (Tagalog)**，支援 **WhatsApp 單道菜／全餐分享**（含預覽）及複製全文
-4. **精選六大菜系食譜庫（共 64 款獨立食譜）**
-   - 涵蓋**廣東菜（16 款）、日本菜（10 款）、東南亞菜（10 款）、意大利菜（9 款）、美國菜（9 款）、其他西餐（10 款）**，每款菜系均超過 5 道不同菜式
-   - 支援即時搜尋、按菜系／類別／辣度篩選，點開即睇實拍圖＋3D 步驟動畫並可一按換入今晚餐單
+   - **廚房貼心功能**：即場切換 1／2／3–4／5–7 人份自動換算、輕按材料剔選備料、每步內置倒數計時器（附提示音）
+4. **精選六大菜系食譜庫（共 100 款獨立食譜）**
+   - 涵蓋**廣東菜（20 款）、日本菜（16 款）、東南亞菜（16 款）、意大利菜（16 款）、美國菜（16 款）、其他西餐（16 款）**
+   - 支援即時搜尋、按菜系／類別／辣度篩選，以及 Step 2 飲食偏好（少油清淡、免豬肉、免牛肉、高蛋白、小朋友啱食）與一按懶人組合
 
-## 雲端一鍵部署（Vercel 優先，亦支援 Netlify / Cloudflare Pages）
+## 雲端自動部署（Netlify 優先）
 
-本專案已內建完整 **Vercel Serverless API**（[`vercel.json`](./vercel.json) + [`api/`](./api/)）並鎖定 Node 22（`package.json` engines / `.nvmrc`），推上 GitHub 後直接一鍵部署：
-
-- **Vercel（推薦）**：直接點選 [一鍵匯入到 Vercel（專案名 `tonight-dinner`）](https://vercel.com/new/import?s=https://github.com/owenlo1994/My-antigravity-&project-name=tonight-dinner) → 登入你的 Vercel 帳號 → 直接按 **Deploy**（自動讀取 `vercel.json` 與 `api/*`，支援全部 5 個後端 API）。
-- **Netlify / Cloudflare Pages**：仍保留 [`netlify.toml`](./netlify.toml) + [`netlify/functions/`](./netlify/functions/) 與 [`functions/api/`](./functions/api/)。
-- 如需啟用真實 AI 影像辨識及即時生成，只需於 Vercel 專案 **Settings → Environment Variables** 加入 `GEMINI_API_KEY`（或 `OPENAI_API_KEY`）再按 **Redeploy** 即可。
+本專案已連接 **Netlify** 自動部署（推送至 `main` 即自動建置 `dist/` 與 `netlify/functions/*`）：
+- **Netlify 正式網址**：https://thunderous-sprinkles-aca2b3.netlify.app
+- 專案內同時保留 `netlify.toml` + `netlify/functions/`、`functions/api/`（Cloudflare Pages）與 `vercel.json` + `api/`（Vercel）全平台 Serverless 支援。
+- 如需啟用真實 AI 影像辨識及即時生成，只需於 Netlify 後台 **Environment variables** 加入有效的 `GEMINI_API_KEY`（或 `OPENAI_API_KEY`）再重新部署即可。
 
 ## 本地啟動指令
 

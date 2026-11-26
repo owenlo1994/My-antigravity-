@@ -94,4 +94,74 @@ r('pappa-al-pomodoro', 'soup', 1, 25, 'yue_soup',
     'mix low 6|撕入麵包攪至濃稠，拌羅勒|Tear in bread; stir until thick; add basil|Sobek roti masuk; aduk hingga kental; tambah basil|Pilasin ang tinapay; haluin hanggang lumapot; lagyan ng basil|稠如粥|Porridge-thick|Kental seperti bubur|Kasing-lapot ng lugaw',
   ]);
 
+r('chicken-piccata', 'main:chicken', 0, 20, 'a',
+  '意式檸檬酸豆雞扒|Chicken Piccata|Ayam Piccata Lemon Caper|Chicken Piccata',
+  '檸檬牛油酸豆，清新開胃|Bright lemon-butter caper sauce|Saus mentega lemon segar|Mantikilya, lemon at capers',
+  'chicken_breast:300 flour:2 butter:25 lemon:1 capers:1.5 white_wine:60 chicken_stock:100 olive_oil:1 parsley:5',
+  [
+    'cut off 4|雞胸橫切薄片，印乾撲薄麵粉|Butterfly chicken thin; pat dry, dust lightly with flour|Belah dada ayam tipis; keringkan, balur tipis tepung|Hiwain manipis ang pitso; patuyuin, manipis na harina|薄片均勻|Thin even cutlets|Potongan tipis rata|Manipis at pantay',
+    'sear medHigh 6|油加半份牛油煎每面 3 分鐘盛起|Sear in oil and half butter 3 min per side; remove|Masak 3 menit tiap sisi; angkat|Iprito 3 minuto bawat gilid; hanguin|表面淺金|Light golden crust|Keemasan muda|Bahagyang ginintuan',
+    'glaze med 4|原鑊加白酒雞湯檸檬汁酸豆煮濃，離火拌餘牛油淋雞|Reduce wine, stock, lemon, capers; swirl in rest butter; spoon over|Kentalkan anggur, kaldu, lemon, caper; aduk sisa mentega|Palaputin alak, sabaw, lemon, capers; ihalo mantikilya|汁亮微稠|Silky bright sauce|Saus mengilap segar|Makintab at malasa',
+  ]);
+
+r('eggplant-parmigiana', 'main:egg_tofu', 0, 35, 'it_veg',
+  '巴馬芝士番茄焗茄子|Skillet Eggplant Parmigiana|Terong Panggang Keju Italia|Eggplant Parmigiana',
+  '拉絲芝士茄醬，免開焗爐|Melty cheese & tomato, one pan|Keju leleh tomat, satu wajan|Tunaw na keso at kamatis',
+  'eggplant:380 canned_tomato:1 mozzarella:100 parmesan:25 garlic:3 basil:6 olive_oil:3 salt:1',
+  [
+    'cut off 4|茄子切 1 厘米厚圓片，撒鹽印乾|Slice eggplant 1 cm rounds; salt and pat dry|Iris terong 1 cm; garami, keringkan|Hiwain talong 1 cm; asinan at patuyuin|表面乾爽|Surface dry|Permukaan kering|Tuyo ang ibabaw',
+    'sear medHigh 8|橄欖油煎茄片至兩面金軟|Sear eggplant slices in olive oil until golden-soft|Goreng terong dengan minyak zaitun hingga lembut|Iprito ang talong hanggang ginintuan at malambot|兩面金軟|Golden and tender|Keemasan lembut|Ginintuan at malambot',
+    'simmer low 12|淋蒜香番茄醬鋪芝士，加蓋細火煮 10 分鐘撒羅勒|Top with garlic tomato sauce, cheeses; cover low 10 min; add basil|Siram saus tomat, taburi keju; tutup 10 menit; basil|Lagyan ng sarsa at keso; takpan 10 minuto; basil|芝士全溶冒泡|Cheese melted bubbly|Keju meleleh berbuih|Tunaw at bumubula',
+  ]);
+
+r('garlic-wine-mussels', 'main:seafood', 1, 15, 'b',
+  '意式蒜香白酒青口|Garlic White Wine Mussels|Kerang Hijau Anggur Putih|Tahong sa Bawang at White Wine',
+  '十幾分鐘出菜，蒜辣鮮甜|Garlicky wine broth in 15 min|Kuah anggur bawang, 15 menit|Mabawang sabaw, 15 minuto',
+  'mussel:550 white_wine:120 garlic:4 dried_chili:1 cherry_tomato:120 butter:15 olive_oil:2 parsley:6',
+  [
+    'cut off 4|青口擦淨去鬚；蒜切片|Scrub mussels, pull beards; slice garlic|Bersihkan kerang hijau; iris bawang|Linisin ang tahong; hiwain ang bawang|外殼潔淨|Clean shells|Cangkang bersih|Malinis ang kabibe',
+    'stirfry med 2|橄欖油炒香蒜片辣椒及車厘茄|Sauté garlic, chili, cherry tomatoes in olive oil|Tumis bawang, cabai, tomat ceri|Igisa bawang, sili, kamatis sa olive oil|茄微爆香|Tomatoes blister|Tomat mulai pecah|Bumubuka ang kamatis',
+    'steam high 5|下青口白酒，加蓋大火焗 4 分鐘，拌牛油番茜|Add mussels, wine; cover high 4 min; swirl butter, parsley|Masukkan kerang, anggur; tutup 4 menit; mentega, peterseli|Ilagay tahong at alak; takpan 4 minuto; mantikilya, parsley|全部開口|All mussels open|Semua kerang terbuka|Bukas lahat ng tahong',
+  ]);
+
+r('herb-lamb-chops', 'main:lamb', 0, 18, 'a',
+  '意式迷迭香煎羊扒|Rosemary Garlic Lamb Chops|Iga Kambing Rosemary Italia|Lamb Chops sa Rosemary',
+  '迷迭香去羶，外焦多汁|Herb-crusted, juicy tender lamb|Kambing rempah harum, juicy|Mabangong damo, makatas',
+  'lamb_chop:4 rosemary:4 garlic:3 olive_oil:2 lemon:0.5 salt:1 black_pepper:0.5',
+  [
+    'mix off 4|羊扒印乾，抹橄欖油、迷迭香碎、蒜、鹽椒|Pat chops dry; rub olive oil, rosemary, garlic, salt, pepper|Keringkan iga; lumuri minyak zaitun, rosemary, bawang, garam|Patuyuin; pahiran ng olive oil, rosemary, bawang, asin|香草貼身|Herbs pressed on|Rempah menempel|Dikit ang pampalasa',
+    'sear high 7|大火煎每面 3 分鐘，再立起煎肥邊 1 分鐘|Sear 3 min per side on high; crisp fat edge 1 min|Panggang 3 menit tiap sisi; sisi lemak 1 menit|Iprito 3 minuto bawat gilid; taba 1 minuto|表面深金微焦|Deep golden sear|Luar kecokelatan|Ginintuan at tustado',
+    'plate off 4|靜置 4 分鐘，擠檸檬汁上碟|Rest 4 min; finish with lemon juice|Diamkan 4 menit; peras lemon|Ipahinga 4 minuto; pigaan ng lemon|切面粉紅多汁|Rosy juicy inside|Tengah merah muda|Rosas at makatas',
+  ]);
+
+r('pan-salmon-capers', 'main:fish', 0, 16, 'b',
+  '意式橄欖酸豆三文魚|Italian Caper Pan Salmon|Salmon Caper Zaitun Italia|Salmon sa Olibo at Capers',
+  '地中海清新風味，零負擔|Light Mediterranean flavors|Rasa Mediterania segar ringan|Magaan at sariwang lasa',
+  'salmon:300 cherry_tomato:150 olives:30 capers:1 garlic:2 olive_oil:2 lemon:0.5 salt:0.5',
+  [
+    'sear medHigh 6|三文魚抹鹽，皮向下煎 4 分鐘翻面 2 分鐘盛起|Salt salmon; sear skin-down 4 min, flip 2 min; plate|Garami salmon; panggang 4 menit, balik 2 menit; angkat|Asinan salmon; iprito 4 minuto, baligtarin 2 minuto|皮脆肉嫩|Crisp skin, tender|Kulit renyah lembut|Malutong at malambot',
+    'stirfry med 4|原鑊炒車厘茄、橄欖、酸豆、蒜至出汁|Sauté tomatoes, olives, capers, garlic until juicy|Tumis tomat, zaitun, caper, bawang hingga berair|Igisa kamatis, olibo, capers, bawang|茄子微爆|Tomatoes burst|Tomat pecah|Pumutok ang kamatis',
+    'plate off 1|擠檸檬汁，把茄豆汁淋上魚面|Squeeze lemon; spoon sauce over salmon|Peras lemon; siram saus ke salmon|Pigaan ng lemon; ibuhos sa salmon|清鮮亮澤|Bright glossy topping|Saus segar mengilap|Sariwa at makintab',
+  ]);
+
+r('garlic-pan-zucchini', 'veg', 0, 12, 'it_veg',
+  '意式蒜香香草翠玉瓜|Garlic Herb Pan Zucchini|Zukini Tumis Bawang Italia|Ginisang Zucchini sa Bawang',
+  '微焦清甜，十分鐘配菜|Golden edges, crisp tender|Tepi keemasan, lembut renyah|Ginintuan ang gilid, malutong',
+  'zucchini:340 garlic:3 italian_herbs:1 parmesan:15 olive_oil:2 salt:0.5 black_pepper:0.5',
+  [
+    'cut off 3|翠玉瓜切 8 毫米半圓厚片；蒜切蓉|Slice zucchini 8 mm half-moons; mince garlic|Iris zukini 8 mm; cincang bawang|Hiwain zucchini 8 mm; tadtarin bawang|厚片防出水|Thick cuts stay firm|Potongan tebal|Makapal para di matubig',
+    'sear medHigh 5|橄欖油大火單層煎至兩面金黃|Sear single layer in olive oil until golden both sides|Panggang satu lapis hingga kedua sisi keemasan|Iprito isang patong hanggang ginintuan|邊緣微焦|Golden charred edges|Tepi keemasan|Ginintuan ang gilid',
+    'stirfry med 2|加蒜蓉香草鹽椒兜 1 分鐘，撒巴馬臣芝士|Toss garlic, herbs, salt, pepper 1 min; top parmesan|Aduk bawang, rempah, garam 1 menit; taburi keju|Ihalo bawang, damo, asin 1 minuto; budburan ng keso|爽脆帶芝香|Crisp, cheesy aroma|Renyah harum keju|Malutong at makeso',
+  ]);
+
+r('stracciatella-soup', 'soup', 0, 15, 'it_soup',
+  '羅馬芝士蛋花菠菜湯|Roman Egg Drop Soup|Sup Telur Keju Roma|Roman Stracciatella Soup',
+  '芝士蛋花清湯，十分鐘|Silky parmesan egg ribbons, 10 min|Sup telur keju lembut, 10 menit|Malambot na sabaw ng itlog at keso',
+  'chicken_stock:800 egg:2 parmesan:30 spinach:80 lemon:0.5 nutmeg:1 black_pepper:0.5',
+  [
+    'mix off 2|蛋加巴馬臣芝士、肉豆蔻、黑椒打勻|Whisk eggs with parmesan, nutmeg, black pepper|Kocok telur dengan parmesan, pala, lada hitam|Batihin ang itlog sa parmesan, nutmeg, paminta|混合均勻|Well whisked|Tercampur rata|Pantay ang halo',
+    'simmer med 5|雞湯煮滾，下菠菜煮 1 分鐘|Bring chicken stock to boil; add spinach 1 min|Didihkan kaldu ayam; masukkan bayam 1 menit|Pakuluan ang sabaw ng manok; spinach 1 minuto|菠菜剛軟|Spinach wilted|Bayam layu|Lanta ang spinach',
+    'mix low 2|轉細火邊攪邊淋蛋液，1 分鐘即成|On low, swirl broth while drizzling egg; cook 1 min|Api kecil, aduk sambil tuang telur; 1 menit|Sa mahina, haluin habang ibinubuhos ang itlog; 1 minuto|蛋花如雪絲|Delicate egg ribbons|Serat telur halus|Pinong hibla ng itlog',
+  ]);
+
 export const recipes = r.list;

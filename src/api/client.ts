@@ -6,6 +6,7 @@ import {
 } from '../../server/culinaryEngine.mjs';
 import type {
   AiStatus,
+  DietaryOption,
   DishRecipe,
   DishSpec,
   GenerateMenuResponse,
@@ -23,7 +24,7 @@ import type {
 const STATIC_DEMO_STATUS: AiStatus = {
   aiConfigured: false,
   provider: 'demo',
-  model: 'hk-culinary-v3',
+  model: 'hk-culinary-v4',
   visionAvailable: false,
   recipeAiAvailable: false,
   translationAiAvailable: false,
@@ -82,6 +83,7 @@ export async function generateMenuApi(payload: {
   servings: ServingsOption;
   excludeIds?: string[];
   slotRecipeIds?: Record<string, string>;
+  dietary?: DietaryOption[];
 }): Promise<GenerateMenuResponse> {
   const remote = await tryFetchJson<GenerateMenuResponse>('/api/menu/generate', {
     method: 'POST',
@@ -140,6 +142,7 @@ export function swapDishLocally(opts: {
   ingredients: IngredientItem[];
   pantry: PantryItem[];
   servings: ServingsOption;
+  dietary?: DietaryOption[];
 }): Record<RecipeLanguage, DishRecipe> | null {
   const swapped = getSwapRecipeForSlot(opts);
   return swapped ? swapped.localized : null;

@@ -93,4 +93,74 @@ r('sweet-corn-chowder', 'soup', 0, 25, 'it_soup',
     'simmer med 15|加雞湯牛奶薯粒粟米煮 14 分鐘，撒煙肉|Add stock, milk, diced potato, corn 14 min; top bacon|Tambah kaldu, susu, kentang, jagung 14 menit; taburi bacon|Idagdag sabaw, gatas, patatas, mais 14 minuto; lagyan ng bacon|薯軟湯濃|Potato tender, creamy|Kentang empuk, kental|Malambot at malapot',
   ]);
 
+r('crispy-chicken-tenders', 'main:chicken', 0, 22, 'jp_main_b',
+  '美式脆皮雞柳|Crispy Chicken Tenders|Fillet Ayam Goreng Renyah|Malutong na Chicken Tenders',
+  '外脆嫩滑，沾醬一流|Golden crunch, kid favorite|Renyah keemasan, favorit anak|Malutong, paborito ng bata',
+  'chicken_breast:300 flour:3 egg:1 panko:50 paprika:1 garlic_powder:1 salt:0.5 oil:6',
+  [
+    'cut off 4|雞胸切 2 厘米長條，抹鹽紅椒粉蒜粉|Slice chicken into 2 cm strips; season salt, paprika, garlic|Potong ayam memanjang 2 cm; bumbui garam, paprika, bawang|Hiwain pahaba 2 cm; timplahan asin, paprika, bawang|粗幼一致|Even strips|Potongan rata|Pantay ang hiwa',
+    'mix off 3|順序蘸麵粉、蛋液、麵包糠壓實|Coat in flour, egg, then press into panko|Balur tepung, telur, lalu tekan ke panko|Balutin sa harina, itlog, saka panko|糠層緊貼|Crumb firmly coated|Tepung menempel rapat|Dikit ang panko',
+    'fry medHigh 7|半煎炸每面 3 分鐘至金脆|Shallow-fry 3 min per side until crisp golden|Goreng 3 menit tiap sisi hingga keemasan|Iprito 3 minuto bawat gilid hanggang malutong|外脆內白多汁|Crisp out, juicy inside|Renyah luar, juicy dalam|Malutong at makatas',
+  ]);
+
+r('texas-chili', 'main:beef', 1, 35, 'us_main_a',
+  '德州香辣牛肉豆醬|Texas Beef Chili|Chili Daging Sapi Texas|Texas Beef Chili',
+  '濃郁辣肉醬，配飯麵包皆宜|Hearty smoky chili over rice|Chili daging kental gurih pedas|Malapot at maanghang na chili',
+  'beef_mince:300 kidney_bean:1 canned_tomato:1 onion:0.5 garlic:3 chili_powder:2 cumin:1 salt:1 oil:1',
+  [
+    'sear medHigh 5|炒香洋蔥蒜及免治牛肉至深褐色|Brown onion, garlic, minced beef on medium-high|Tumis bawang dan daging sapi hingga kecokelatan|Igisa sibuyas, bawang, giniling hanggang kayumanggi|肉碎焦香|Beef deeply browned|Daging kecokelatan|Kayumanggi ang baka',
+    'stirfry med 1|拌入辣椒粉及孜然粉炒香 1 分鐘|Stir in chili powder and cumin for 1 min|Aduk bubuk cabai dan jintan 1 menit|Ihalo ang chili powder at cumin 1 minuto|香料撲鼻|Spices fragrant|Rempah harum|Mabango ang pampalasa',
+    'simmer low 22|加罐頭番茄及紅腰豆，細火燜 22 分鐘下鹽|Add tomatoes and kidney beans; simmer low 22 min; salt|Tambah tomat dan kacang merah; masak 22 menit; garam|Idagdag kamatis at beans; pakuluan 22 minuto; asin|醬稠濃郁|Thick rich stew|Kental dan kaya rasa|Malapot at malasa',
+  ]);
+
+r('smothered-pork-chops', 'main:pork', 0, 28, 'us_main_a',
+  '美式洋蔥濃汁豬扒|Smothered Onion Pork Chops|Babi Chop Saus Bawang Amerika|Pork Chop sa Sarsa ng Sibuyas',
+  '焦香洋蔥濃汁，肉質軟嫩|Tender chops in savory onion gravy|Babi empuk saus bawang kental|Malambot na baboy, sarsa ng sibuyas',
+  'pork_chop:2 onion:1 flour:2 chicken_stock:220 garlic_powder:1 butter:15 salt:0.5 black_pepper:0.5 oil:1',
+  [
+    'sear medHigh 7|豬扒印乾抹鹽椒蒜粉，煎每面 3 分鐘盛起|Season chops; sear 3 min per side; set aside|Bumbui chop; goreng 3 menit tiap sisi; angkat|Timplahan; iprito 3 minuto bawat gilid; itabi|兩面金黃|Golden brown crust|Keemasan cokelat|Ginintuan ang balat',
+    'stirfry med 5|牛油炒洋蔥絲至金軟，拌麵粉 1 分鐘|Sauté sliced onion in butter till gold; stir flour 1 min|Tumis bawang mentega; aduk tepung 1 menit|Igisa sibuyas sa mantikilya; harina 1 minuto|洋蔥軟金|Onions golden soft|Bawang lembut keemasan|Ginintuan ang sibuyas',
+    'simmer low 10|加雞湯攪滑，放回豬扒蓋蓋煮 10 分鐘|Whisk in stock; return chops; cover low 10 min|Tuang kaldu; masukkan babi; tutup 10 menit|Ibuhos sabaw; ibalik baboy; takpan 10 minuto|汁稠肉軟|Thick gravy, tender|Saus kental empuk|Malapot at malambot',
+  ]);
+
+r('butter-garlic-salmon', 'main:fish', 0, 16, 'us_main_b',
+  '美式蒜香牛油三文魚|Garlic Butter Pan Salmon|Salmon Mentega Bawang Amerika|Salmon sa Mantikilya at Bawang',
+  '十分鐘完成，香濃嫩滑|Ten-minute buttery skillet salmon|Salmon mentega sepuluh menit|Mantikilya at bawang, 10 minuto',
+  'salmon:300 butter:25 garlic:4 lemon:0.5 parsley:5 salt:0.5 black_pepper:0.5 oil:1',
+  [
+    'sear medHigh 6|三文魚印乾抹鹽椒，油煎每面 3 分鐘|Pat dry, season; sear in oil 3 min per side|Keringkan, bumbui; masak 3 menit tiap sisi|Patuyuin, timplahan; iprito 3 minuto bawat gilid|皮脆肉粉|Crisp skin, rosy|Kulit renyah, lembut|Malutong at rosas',
+    'glaze medLow 2|轉中細火下牛油蒜蓉檸檬汁，不斷淋魚面|Drop heat; add butter, garlic, lemon; baste fish|Kecilkan api; tambah mentega, bawang, lemon; sirami|Hinaan; mantikilya, bawang, lemon; buhusan ang isda|牛油起細泡|Foamy fragrant butter|Mentega berbuih harum|Bumubula at mabango',
+    'plate off 1|撒番茜即上碟|Scatter parsley and serve hot|Taburi peterseli dan sajikan|Budburan ng parsley at ihain|魚肉一撥即散|Flakes cleanly|Mudah terpisah|Madaling mahimay',
+  ]);
+
+r('creamed-spinach', 'veg', 0, 14, 'us_veg',
+  '美式忌廉蒜香菠菜|Steakhouse Creamed Spinach|Bayam Krim Bawang Amerika|Creamed Spinach',
+  '扒房級香濃配菜，十分鐘|Steakhouse side in ten minutes|Pendamping steak ala restoran|Lasang restaurant, sampung minuto',
+  'spinach:320 cream:120 butter:15 garlic:3 parmesan:20 nutmeg:1 salt:0.5 black_pepper:0.5',
+  [
+    'stirfry med 3|牛油爆香蒜蓉，下菠菜炒軟|Sauté garlic in butter; wilt spinach|Tumis bawang mentega; layukan bayam|Igisa bawang sa mantikilya; palambutin spinach|菜葉轉軟|Spinach wilted|Bayam layu|Lanta na ang spinach',
+    'simmer med 4|加忌廉肉豆蔻鹽椒，中火煮 3 分鐘收濃|Add cream, nutmeg, salt, pepper; reduce 3 min|Tambah krim, pala, garam, lada; kentalkan 3 menit|Idagdag cream, nutmeg, asin, paminta; 3 minuto|汁濃裹菜|Cream coats leaves|Krim melapisi daun|Malapot ang cream',
+    'mix low 1|拌入巴馬臣芝士溶化即成|Stir in parmesan until melted|Aduk parmesan hingga meleleh|Ihalo ang parmesan hanggang matunaw|順滑芝香|Smooth cheesy finish|Lembut harum keju|Makinis at makeso',
+  ]);
+
+r('broccoli-cheddar-soup', 'soup', 0, 24, 'it_soup',
+  '美式車打芝士西蘭花湯|Broccoli Cheddar Soup|Sup Brokoli Keju Cheddar|Broccoli Cheddar Soup',
+  '芝香幼滑，小朋友必愛|Velvety cheesy comfort soup|Sup keju lembut favorit anak|Malapot at makeso, gusto ng bata',
+  'broccoli:280 cheddar:90 carrot:0.5 onion:0.5 butter:20 flour:1.5 milk:300 chicken_stock:400 salt:0.5',
+  [
+    'stirfry med 4|牛油炒軟洋蔥紅蘿蔔碎，拌麵粉 1 分鐘|Soften diced onion, carrot in butter; stir flour 1 min|Tumis bawang, wortel mentega; tepung 1 menit|Palambutin sibuyas, karot sa mantikilya; harina 1 minuto|無粉粒|Smooth paste|Tanpa gumpalan|Walang buo-buo',
+    'simmer med 12|加雞湯牛奶西蘭花小朵，煮 12 分鐘|Add stock, milk, small broccoli florets; simmer 12 min|Tambah kaldu, susu, brokoli; masak 12 menit|Idagdag sabaw, gatas, broccoli; 12 minuto|西蘭花軟身|Broccoli tender|Brokoli empuk|Malambot ang broccoli',
+    'mix low 2|離火分次拌入車打芝士至順滑|Off heat, stir cheddar in batches until velvety|Matikan api, aduk cheddar bertahap hingga lembut|Patayin, ihalo ang cheddar hanggang makinis|芝士全溶濃滑|Smooth glossy soup|Halus mengilap|Makinis at malapot',
+  ]);
+
+r('tomato-basil-cream-soup', 'soup', 0, 20, 'yue_soup',
+  '美式番茄羅勒濃湯|Creamy Tomato Basil Soup|Sup Krim Tomat Basil|Creamy Tomato Basil Soup',
+  '酸甜奶滑，配多士一流|Velvety tangy soup with toast|Sup tomat krim segar dengan roti|Malapot na sabaw, bagay sa tinapay',
+  'canned_tomato:1 onion:0.5 garlic:3 butter:20 cream:80 chicken_stock:300 basil:6 sugar:1 salt:0.5',
+  [
+    'stirfry med 4|牛油炒軟洋蔥蒜|Soften onion and garlic in butter|Tumis bawang bombay dan putih dengan mentega|Palambutin sibuyas at bawang sa mantikilya|洋蔥透明|Onion translucent|Bawang bening|Naaaninag ang sibuyas',
+    'simmer med 10|加番茄雞湯糖煮 10 分鐘，壓碎番茄|Add tomatoes, stock, sugar 10 min; crush tomatoes|Tambah tomat, kaldu, gula 10 menit; haluskan|Idagdag kamatis, sabaw, asukal 10 minuto; durugin|湯濃色紅|Thick rich red|Merah kental|Malapot at pula',
+    'mix low 2|轉細火拌忌廉、羅勒及鹽|On low, swirl in cream, basil, salt|Api kecil, aduk krim, basil, garam|Sa mahina, ihalo ang cream, basil, asin|奶滑酸甜|Velvety tangy|Lembut segar|Makinis at maasim-matamis',
+  ]);
+
 export const recipes = r.list;

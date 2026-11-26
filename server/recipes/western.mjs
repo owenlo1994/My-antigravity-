@@ -103,4 +103,64 @@ r('french-onion-soup', 'soup', 0, 35, 'yue_soup',
     'simmer med 10|加牛肉湯、百里香、蒜滾 10 分鐘，配芝士多士|Add stock, thyme, garlic; simmer 10 min; top cheesy toast|Tambah kaldu, timi, bawang; 10 menit; roti keju|Idagdag sabaw, thyme, bawang; 10 minuto; tinapay na may keso|湯清甜濃郁|Sweet rich broth|Kaldu manis gurih|Matamis at malasa',
   ]);
 
+r('coq-au-vin-quick', 'main:chicken', 0, 45, 'it_main_a',
+  '法式紅酒燴雞|Quick French Coq au Vin|Ayam Masak Anggur Merah Prancis|French Coq au Vin',
+  '紅酒蘑菇濃香，餐廳級|Rich red wine & mushrooms|Anggur merah jamur ala resto|Malinamnam na red wine at kabute',
+  'chicken_thigh:380 bacon:2 mushroom:150 onion:0.5 garlic:3 red_wine:180 chicken_stock:150 thyme:3 butter:15',
+  [
+    'sear medHigh 7|煎香煙肉盛起，原鑊煎雞至金黃|Crisp bacon, remove; sear chicken golden in pan|Goreng bacon, angkat; panggang ayam keemasan|Iprito bacon, hanguin; iprito manok hanggang ginintuan|皮脆金黃|Skin golden|Kulit keemasan|Ginintuan ang balat',
+    'stirfry med 4|炒香洋蔥蘑菇蒜及百里香|Sauté onion, mushrooms, garlic, thyme|Tumis bawang, jamur, bawang putih, timi|Igisa sibuyas, kabute, bawang, thyme|菇邊微焦|Mushrooms browned|Jamur kecokelatan|Kayumanggi ang kabute',
+    'simmer low 25|加紅酒雞湯回雞煙肉，加蓋燜 25 分鐘拌牛油|Add wine, stock, chicken, bacon; simmer 25 min; finish butter|Tambah anggur, kaldu, ayam, bacon; 25 menit; mentega|Alak, sabaw, manok, bacon; 25 minuto; mantikilya|汁深紅亮稠|Deep glossy wine glaze|Saus merah mengilap|Malapot at makintab',
+  ]);
+
+r('pork-schnitzel', 'main:pork', 0, 20, 'jp_main_b',
+  '德國香酥炸豬扒|German Pork Schnitzel|Schnitzel Babi Renyah Jerman|German Pork Schnitzel',
+  '拍薄香脆，擠檸檬解膩|Thin golden crisp with lemon|Tipis renyah keemasan dengan lemon|Manipis at malutong sa lemon',
+  'pork_chop:2 flour:2 egg:1 panko:50 lemon:1 butter:15 oil:6 salt:0.5',
+  [
+    'cut off 4|豬扒拍薄至 5 毫米，抹鹽蘸粉蛋糠|Pound pork 5 mm thin; salt; coat flour, egg, crumbs|Pipihkan babi 5 mm; garami; balur tepung, telur, panko|Pikpikin 5 mm; asinan; balutin harina, itlog, panko|大片均勻薄|Evenly pounded thin|Pipih rata|Pantay at manipis',
+    'fry medHigh 6|油加牛油半煎炸每面 2.5 分鐘至金脆|Shallow-fry in oil & butter 2.5 min per side|Goreng minyak mentega 2,5 menit tiap sisi|Iprito sa mantika at mantikilya 2.5 minuto bawat gilid|外皮泡起金脆|Puffed golden crust|Keemasan renyah|Ginintuan at malutong',
+    'plate off 1|吸油，伴檸檬角上碟|Drain on paper; serve with lemon wedges|Tiriskan; sajikan dengan potongan lemon|Patuluin; ihain kasama ng lemon|酥脆不油|Crisp, not greasy|Renyah tidak berminyak|Malutong, di mamantika',
+  ]);
+
+r('greek-souvlaki', 'main:chicken', 0, 22, 'sea_main_b',
+  '希臘檸檬香草雞肉|Greek Lemon Chicken Souvlaki|Ayam Lemon Oregano Yunani|Greek Chicken Souvlaki',
+  '檸檬牛至清爽，零油負擔|Zesty oregano chicken, super light|Ayam lemon oregano segar ringan|Magaan na manok sa lemon at oregano',
+  'chicken_breast:320 lemon:1 oregano:1.5 garlic:3 olive_oil:2 yogurt:3 cucumber:0.5 salt:0.5',
+  [
+    'mix off 6|雞切 3 厘米粒，加檸檬汁牛至蒜橄欖油鹽醃 5 分鐘|Cube chicken 3 cm; marinate lemon, oregano, garlic, olive oil 5 min|Potong ayam 3 cm; marinasi lemon, oregano, bawang 5 menit|Hiwain manok 3 cm; ibabad sa lemon, oregano, bawang 5 minuto|香草裹勻|Well coated|Terbalut rata|Pantay ang pahid',
+    'sear medHigh 7|中大火煎至四面金黃焦香|Sear medium-high until golden charred all sides|Panggang hingga semua sisi keemasan|Iprito hanggang ginintuan ang lahat ng gilid|焦香熟透|Golden charred, cooked|Keemasan matang|Ginintuan at luto',
+    'plate off 2|配青瓜絲乳酪醬上碟|Serve with cucumber-yogurt dip|Sajikan dengan saus yogurt timun|Ihain kasama ng yogurt at pipino|清爽多汁|Bright and juicy|Segar juicy|Sariwa at makatas',
+  ]);
+
+r('beef-stroganoff', 'main:beef', 0, 22, 'it_main_a',
+  '俄式蘑菇酸忌廉牛肉|Beef Stroganoff|Daging Sapi Saus Krim Jamur|Beef Stroganoff',
+  '香滑蘑菇醬，配飯極正|Silky mushroom cream over rice|Saus krim jamur lembut untuk nasi|Malambot na baka at sarsa ng kabute',
+  'beef_slice:260 mushroom:150 onion:0.5 garlic:2 sour_cream:3 beef_stock:120 mustard:1 butter:20 salt:0.5',
+  [
+    'sear high 2|牛油大火快煎牛肉片 90 秒盛起|Sear beef slices in butter 90 sec on high; remove|Tumis cepat sapi mentega 90 detik; angkat|Iprito baka sa mantikilya 90 segundo; hanguin|剛轉色|Just seared|Baru berubah warna|Kakaluto lang',
+    'stirfry med 6|原鑊炒洋蔥蘑菇蒜至金香|Sauté onion, mushrooms, garlic until browned|Tumis bawang, jamur hingga kecokelatan|Igisa sibuyas, kabute, bawang hanggang kayumanggi|蘑菇收水焦香|Mushrooms golden|Jamur keemasan|Ginintuan ang kabute',
+    'simmer low 4|加牛肉湯芥末滾 2 分鐘，熄火拌酸忌廉回牛肉|Add stock, mustard 2 min; off heat stir sour cream, beef|Tambah kaldu, mustar 2 menit; matikan, aduk krim asam, sapi|Sabaw, mustasa 2 minuto; patayin, ihalo sour cream at baka|醬滑不結塊|Silky smooth sauce|Saus halus lembut|Makinis na sarsa',
+  ]);
+
+r('mexican-tinga', 'main:chicken', 1, 24, 'it_main_a',
+  '墨西哥香辣番茄手撕雞|Mexican Spicy Chicken Tinga|Ayam Suwir Tomat Pedas Meksiko|Mexican Chicken Tinga',
+  '煙燻微辣番茄，撈飯超正|Smoky spiced tomato chicken|Ayam tomat pedas berasap|Maanghang at mabangong manok',
+  'chicken_breast:300 canned_tomato:1 onion:0.5 garlic:3 paprika_smoked:1 chili_powder:1 cumin:0.5 lime:0.5 olive_oil:1',
+  [
+    'stirfry med 5|炒軟洋蔥蒜，加煙燻紅椒粉辣椒粉孜然|Soften onion, garlic; add smoked paprika, chili, cumin|Tumis bawang; tambah paprika asap, cabai, jintan|Palambutin sibuyas, bawang; idagdag paprika, sili, cumin|煙燻香濃|Smoky aroma|Aroma asap harum|Mabangong pampalasa',
+    'simmer med 14|下雞胸及番茄，蓋蓋煮 12 分鐘|Add chicken breast and tomatoes; cover 12 min|Masukkan dada ayam dan tomat; tutup 12 menit|Ilagay pitso at kamatis; takpan 12 minuto|雞肉全熟|Chicken cooked through|Ayam matang sempurna|Luto hanggang loob',
+    'mix low 3|兩叉撕成雞絲拌回辣茄汁，擠青檸|Shred with two forks into sauce; squeeze lime|Suwir ayam ke dalam saus; peras jeruk nipis|Himayin ng tinidor sa sarsa; pigaan ng dayap|絲絲掛濃汁|Coated juicy shreds|Suwiran berbalut saus|Balot ng sarsa',
+  ]);
+
+r('gazpacho-soup', 'soup', 0, 12, 'sea_soup',
+  '西班牙清爽番茄凍湯|Spanish Tomato Gazpacho|Sup Tomat Dingin Gazpacho|Spanish Gazpacho Soup',
+  '免開火清爽開胃，夏天必飲|No-cook refreshing chilled soup|Sup dingin segar tanpa masak|Walang luto, nakakapreskong sabaw',
+  'tomato:4 cucumber:0.5 bell_pepper:0.5 garlic:1 olive_oil:2 rice_vinegar:1.5 salt:0.5 water:150',
+  [
+    'cut off 5|番茄、青瓜、甜椒切大塊；蒜去芯|Roughly chop tomato, cucumber, bell pepper; core garlic|Potong kasar tomat, timun, paprika; bawang|Hiwain kamatis, pipino, sili, bawang|切塊備打|Ready to blend|Siap diblender|Handa nang i-blend',
+    'mix off 4|全部材料加橄欖油醋鹽水攪打成幼滑濃湯|Blend all with olive oil, vinegar, salt, water until smooth|Blender semua dengan minyak zaitun, cuka, garam, air|I-blend lahat sa olive oil, suka, asin, tubig|細滑無渣|Velvety smooth|Halus lembut|Makinis na makinis',
+    'plate off 2|冷藏或加冰粒，淋少許橄欖油飲用|Chill or serve over ice; drizzle olive oil|Dinginkan; siram sedikit minyak zaitun|Palamigin; buhusan ng kaunting olive oil|冰涼酸甜|Crisp chilled tang|Dingin segar|Malamig at sariwa',
+  ]);
+
 export const recipes = r.list;

@@ -101,6 +101,7 @@ app.post('/api/menu/generate', async (req, res) => {
       servings = '2',
       excludeIds = [],
       slotRecipeIds = {},
+      dietary = [],
     } = req.body || {};
 
     if (!['3_1', '2_0'].includes(mealType)) {
@@ -120,6 +121,7 @@ app.post('/api/menu/generate', async (req, res) => {
       servings: safeServings,
       excludeIds: Array.isArray(excludeIds) ? excludeIds : [],
       slotRecipeIds: slotRecipeIds && typeof slotRecipeIds === 'object' ? slotRecipeIds : {},
+      dietary: Array.isArray(dietary) ? dietary : [],
     };
 
     const status = getProviderStatus();
@@ -133,12 +135,9 @@ app.post('/api/menu/generate', async (req, res) => {
           });
         }
       } catch (aiErr) {
-        console.error('[menu] Real AI call failed, falling back to curated HK culinary engine:', aiErr.message);
+        console.error('[menu] Real AI call failed, using curated 100-recipe catalog:', aiErr.message);
         const fallbackPlan = generateDemoMenuPlan(payload);
-        return res.json({
-          ...fallbackPlan,
-          fallbackReason: `即時 AI 生成餐單暫時失敗（${aiErr.message}），已改用內置精選食譜庫為你編排。`,
-        });
+        return res.json(fallbackPlan);
       }
     }
 

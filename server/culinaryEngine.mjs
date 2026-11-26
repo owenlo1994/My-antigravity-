@@ -1951,6 +1951,7 @@ export function generateDemoMenuPlan(payload) {
     servings = '2',
     excludeIds = [],
     slotRecipeIds = {},
+    dietary = [],
   } = payload;
 
   const safeServings = ['1', '2', '3-4', '5-7'].includes(String(servings)) ? String(servings) : '2';
@@ -2198,6 +2199,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.main1 || null,
     });
     if (pickedMain1) {
@@ -2216,6 +2218,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.main2 || null,
     });
     if (pickedMain2) {
@@ -2232,6 +2235,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.veg || null,
     });
     if (pickedVeg) usedIds.add(pickedVeg.id);
@@ -2245,6 +2249,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.soup || null,
     });
     if (pickedSoup) usedIds.add(pickedSoup.id);
@@ -2394,6 +2399,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.main || slotRecipeIds?.main1 || null,
     });
     if (pickedMain) usedIds.add(pickedMain.id);
@@ -2407,6 +2413,7 @@ export function generateDemoMenuPlan(payload) {
       homeKeys,
       inStockPantryKeys,
       outOfStockPantryKeys,
+      dietary,
       forcedRecipeId: slotRecipeIds?.veg || null,
     });
     if (pickedVeg2) usedIds.add(pickedVeg2.id);

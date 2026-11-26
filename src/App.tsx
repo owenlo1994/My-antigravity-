@@ -8,12 +8,13 @@ import {
 import { HeaderStepper } from './components/HeaderStepper';
 import { RecipeLibrary } from './components/RecipeLibrary';
 import { Step1Ingredients } from './components/Step1Ingredients';
-import { Step2Preferences } from './components/Step2Preferences';
+import { Step2Preferences, type QuickPresetId } from './components/Step2Preferences';
 import { Step3Recipes } from './components/Step3Recipes';
 import {
   createDefaultDishSpecs,
   RECIPE_LANGUAGES,
   type AiStatus,
+  type DietaryOption,
   type DishRecipe,
   type DishSlot,
   type DishSpec,
@@ -45,6 +46,7 @@ export function App() {
   // Step 2 state (preserved when navigating back and forth)
   const [mealType, setMealType] = useState<MealType>('3_1');
   const [servings, setServings] = useState<ServingsOption>('2');
+  const [dietary, setDietary] = useState<DietaryOption[]>([]);
   const [dishSpecsByType, setDishSpecsByType] = useState<Record<MealType, DishSpec[]>>(() => ({
     '3_1': createDefaultDishSpecs('3_1'),
     '2_0': createDefaultDishSpecs('2_0'),
@@ -82,7 +84,7 @@ export function App() {
         setAiStatus({
           aiConfigured: false,
           provider: 'demo',
-          model: 'hk-culinary-v3',
+          model: 'hk-culinary-v4',
           visionAvailable: false,
           recipeAiAvailable: false,
           translationAiAvailable: false,
@@ -113,6 +115,54 @@ export function App() {
     }));
   };
 
+  const handleToggleDietary = (opt: DietaryOption) => {
+    setDietary((prev) => (prev.includes(opt) ? prev.filter((x) => x !== opt) : [...prev, opt]));
+  };
+
+  const handleApplyPreset = (preset: QuickPresetId) => {
+    if (preset === 'weeknight_quick') {
+      setMealType('2_0');
+      setServings('2');
+      setTimeBudget(30);
+      setDishSpecsByType((prev) => ({
+        ...prev,
+        '2_0': [
+          { ...prev['2_0'][0], cuisine: '由食材決定', spicy: false },
+          { ...prev['2_0'][1], cuisine: '由食材決定', spicy: false },
+        ],
+      }));
+      showToast('已套用「放工 30 分鐘快煮」');
+    } else if (preset === 'hk_classic') {
+      setMealType('3_1');
+      setServings('2');
+      setTimeBudget(30);
+      setDishSpecsByType((prev) => ({
+        ...prev,
+        '3_1': [
+          { ...prev['3_1'][0], cuisine: '廣東菜', spicy: false },
+          { ...prev['3_1'][1], cuisine: '廣東菜', spicy: false },
+          { ...prev['3_1'][2], cuisine: '廣東菜', spicy: false },
+          { ...prev['3_1'][3], cuisine: '廣東菜', spicy: false },
+        ],
+      }));
+      showToast('已套用「經典三餸一湯」');
+    } else {
+      setMealType('3_1');
+      setServings('3-4');
+      setTimeBudget(60);
+      setDishSpecsByType((prev) => ({
+        ...prev,
+        '3_1': [
+          { ...prev['3_1'][0], cuisine: '日本菜', spicy: false },
+          { ...prev['3_1'][1], cuisine: '意大利菜', spicy: false },
+          { ...prev['3_1'][2], cuisine: '東南亞菜', spicy: false },
+          { ...prev['3_1'][3], cuisine: '其他西餐', spicy: false },
+        ],
+      }));
+      showToast('已套用「異國週末大餐」');
+    }
+  };
+
   const navigateTo = (target: StepId) => {
     setShowLibrary(false);
     setStep(target);
@@ -122,9 +172,13 @@ export function App() {
   const handleGenerateMenu = async (opts?: {
     excludeIds?: string[];
     slotRecipeIds?: Record<string, string>;
+    servingsOverride?: ServingsOption;
+    keepLanguage?: boolean;
   }) => {
     setGenerateError('');
     setIsGenerating(true);
+
+    const targetServings = opts?.servingsOverride || servings;
 
     try {
       const response = await generateMenuApi({
@@ -133,7 +187,8 @@ export function App() {
         mealType,
         dishSpecs: currentDishSpecs,
         timeBudget,
-        servings,
+        servings: targetServings,
+        dietary,
         excludeIds: opts?.excludeIds,
         slotRecipeIds: opts?.slotRecipeIds,
       });
@@ -144,7 +199,9 @@ export function App() {
       };
       setTranslations(nextTranslations);
       setSeenDishIds(response.menu.dishes.map((d) => d.id));
-      setRecipeLang('zh-HK');
+      if (!opts?.keepLanguage) {
+        setRecipeLang('zh-HK');
+      }
       setFallbackReason(response.fallbackReason);
       navigateTo(3);
     } catch (err) {
@@ -158,9 +215,26 @@ export function App() {
     handleGenerateMenu({ excludeIds: seenDishIds });
   };
 
+  const handleLiveChangeServingsOnStep3 = async (nextServings: ServingsOption) => {
+    setServings(nextServings);
+    if (!activeMenu) return;
+    const slotRecipeIds: Record<string, string> = {};
+    for (const d of activeMenu.dishes) {
+      slotRecipeIds[d.slot] = d.id;
+    }
+    await handleGenerateMenu({
+      slotRecipeIds,
+      servingsOverride: nextServings,
+      keepLanguage: true,
+    });
+    showToast(`已即時換算為 ${nextServings.replace('-', '–')} 人份！`);
+  };
+
   const handleSwapDish = (dish: DishRecipe) => {
     if (!activeMenu) return;
-    const spec = currentDishSpecs.find((s) => s.slot === dish.slot || (dish.slot === 'main' && s.slot === 'main1'));
+    const spec = currentDishSpecs.find(
+      (s) => s.slot === dish.slot || (dish.slot === 'main' && s.slot === 'main1')
+    );
     const otherProteinGroups = activeMenu.dishes
       .filter((d) => d.slot !== dish.slot && d.proteinGroup)
       .map((d) => d.proteinGroup as string);
@@ -176,6 +250,7 @@ export function App() {
       ingredients,
       pantry,
       servings,
+      dietary,
     });
 
     if (!swapped) {
@@ -295,6 +370,9 @@ export function App() {
                 onChangeMealType={setMealType}
                 servings={servings}
                 onChangeServings={setServings}
+                dietary={dietary}
+                onToggleDietary={handleToggleDietary}
+                onApplyPreset={handleApplyPreset}
                 dishSpecs={currentDishSpecs}
                 onChangeDishSpec={handleChangeDishSpec}
                 timeBudget={timeBudget}
@@ -310,9 +388,11 @@ export function App() {
               <Step3Recipes
                 menu={activeMenu}
                 language={recipeLang}
+                servings={servings}
                 isTranslating={isTranslating}
                 fallbackReason={fallbackReason}
                 onChangeLanguage={handleChangeRecipeLanguage}
+                onChangeServings={handleLiveChangeServingsOnStep3}
                 onBackToStep2={() => navigateTo(2)}
                 onBackToStep1={() => navigateTo(1)}
                 onRegenerate={handleRegenerateMenu}

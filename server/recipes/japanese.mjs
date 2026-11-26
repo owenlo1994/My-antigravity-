@@ -105,4 +105,64 @@ r('tonjiru', 'soup', 0, 40, 'jp_soup',
     'mix low 2|熄火前溶入味噌|Dissolve miso just before serving|Larutkan miso sebelum disajikan|Tunawin ang miso bago ihain|味噌溶勻|Miso fully dissolved|Miso larut merata|Tunaw na ang miso',
   ]);
 
+r('oyakodon-simmer', 'main:chicken', 0, 18, 'a',
+  '日式親子煮|Oyakodon Chicken & Egg|Ayam Telur Oyakodon|Oyakodon na Manok at Itlog',
+  '半熟滑蛋包雞肉，甜鮮|Silky soft egg over sweet chicken|Telur lembut balut ayam manis|Malambot na itlog at manok',
+  'chicken_thigh:240 egg:3 onion:0.5 dashi:1 soy_sauce:2 mirin:2 sugar:1 water:120 spring_onion:1',
+  [
+    'cut off 4|雞切 2.5 厘米件；洋蔥切絲；蛋輕打兩下|Cut chicken 2.5 cm; slice onion; beat eggs lightly|Potong ayam 2,5 cm; iris bawang; kocok telur sebentar|Hiwain manok 2.5 cm; hiwain sibuyas; batihin nang bahagya|蛋白微留紋|Eggs loosely beaten|Telur tidak terlalu halus|Bahagyang binati',
+    'simmer med 7|煲滾湯包水豉油味醂糖，下洋蔥雞煮 6 分鐘|Boil dashi, water, soy, mirin, sugar; cook onion, chicken 6 min|Didihkan kuah; masak bawang dan ayam 6 menit|Pakuluan ang sabaw; lutuin sibuyas at manok 6 minuto|雞熟洋蔥軟|Chicken cooked, onion soft|Ayam matang, bawang empuk|Luto na ang manok',
+    'simmer low 2|分兩次淋蛋液，加蓋 45 秒熄火撒蔥|Pour egg in 2 stages; cover 45 sec; top scallion|Tuang telur 2 tahap; tutup 45 detik; daun bawang|Ibuhos ang itlog nang 2 beses; takpan 45 segundo|蛋半凝固滑嫩|Soft runny curds|Telur setengah matang|Malambot pa ang itlog',
+  ]);
+
+r('tonkatsu', 'main:pork', 0, 25, 'b',
+  '吉列豬扒|Crispy Pork Tonkatsu|Babi Goreng Tepung Tonkatsu|Malutong na Tonkatsu',
+  '外酥脆內多汁，配椰菜絲|Golden panko crunch, juicy pork|Panko renyah, daging juicy|Malutong na panko, makatas',
+  'pork_chop:2 flour:2 egg:1 panko:50 cabbage:100 tonkatsu_sauce:2 salt:0.5 black_pepper:0.5 oil:8',
+  [
+    'cut off 5|豬扒邊位斷筋抹鹽椒，順序蘸麵粉蛋液麵包糠|Snip fat edges, season; coat flour, egg, panko|Sayat tepi lemak, bumbui; balur tepung, telur, panko|Hiwaan ang taba, timplahan; balutin harina, itlog, panko|糠層壓實|Panko pressed firm|Panko menempel rapat|Dikit na dikit ang panko',
+    'fry medHigh 8|175°C 半煎炸每面 3.5 分鐘至金脆|Shallow-fry at 175°C 3.5 min per side until golden|Goreng 175°C 3,5 menit tiap sisi keemasan|Iprito sa 175°C 3.5 minuto bawat gilid|深金酥脆|Deep golden crisp|Keemasan renyah|Ginintuan at malutong',
+    'plate off 2|瀝油靜置 2 分鐘切條，伴椰菜絲豬扒醬|Drain, rest 2 min; slice with cabbage and sauce|Tiriskan 2 menit; iris dengan kol dan saus|Patuluin 2 minuto; hiwain kasama repolyo at sarsa|切面多汁|Juicy centre|Tengah juicy|Makatas ang gitna',
+  ]);
+
+r('salt-grilled-salmon', 'main:fish', 0, 15, 'a',
+  '日式鹽燒三文魚|Salted Grilled Salmon|Salmon Panggang Garam Jepang|Inihaw na Salmon sa Asin',
+  '皮脆肉嫩，原汁原味|Crisp skin, pure clean flavor|Kulit renyah, rasa murni|Malutong na balat, malinamnam',
+  'salmon:300 salt:1 sake:1 lemon:0.5 white_radish:80 soy_sauce:0.5 oil:0.5',
+  [
+    'mix off 4|三文魚抹清酒鹽靜置 5 分鐘，徹底印乾|Rub salmon with sake, salt 5 min; pat very dry|Lumuri sake, garam 5 menit; keringkan|Pahiran ng sake at asin 5 minuto; patuyuin|表皮極乾|Skin completely dry|Kulit benar-benar kering|Tuyong-tuyo ang balat',
+    'sear med 8|薄油皮向下中火煎 5 分鐘，翻面 3 分鐘|Skin-down on medium 5 min; flip 3 min|Kulit di bawah 5 menit; balik 3 menit|Balat sa ibaba 5 minuto; baligtarin 3 minuto|魚皮金脆|Skin crackling crisp|Kulit renyah|Malutong ang balat',
+    'plate off 1|伴白蘿蔔蓉及檸檬上碟|Serve with grated radish and lemon|Sajikan dengan parutan lobak dan lemon|Ihain kasama ng kinadkad na labanos at lemon|魚肉呈粉紅瓣|Flakes rosy pink|Daging mudah terpisah|Madaling mahimay',
+  ]);
+
+r('gyudon-beef', 'main:beef', 0, 18, 'a',
+  '日式洋蔥肥牛|Gyudon Simmered Beef|Sapi Masak Bawang Gyudon|Gyudon na Baka at Sibuyas',
+  '甜鹹牛肉洋蔥，十分鐘|Sweet savory beef, ten minutes|Sapi manis gurih, sepuluh menit|Matamis-maalat na baka, 10 minuto',
+  'beef_slice:260 onion:1 soy_sauce:2.5 mirin:2 sake:2 sugar:1.5 dashi:0.5 water:120 ginger:2',
+  [
+    'cut off 3|洋蔥切 5 毫米絲；薑切細絲|Slice onion 5 mm; shred ginger thinly|Iris bawang 5 mm; iris tipis jahe|Hiwain sibuyas 5 mm; hiwain manipis ang luya|厚薄一致|Even slices|Irisan rata|Pantay ang hiwa',
+    'simmer med 6|煮滾湯汁下洋蔥煮 5 分鐘至軟甜|Simmer sauce and onion 5 min until soft|Masak saus dan bawang 5 menit hingga lembut|Pakuluan ang sarsa at sibuyas 5 minuto|洋蔥半透明|Onion translucent|Bawang bening|Naaaninag ang sibuyas',
+    'simmer med 4|下肥牛撇走浮沫，煮 3 分鐘即成|Add beef, skim foam; simmer 3 min|Masukkan sapi, buang buih; masak 3 menit|Ilagay ang baka, alisin ang bula; 3 minuto|肉嫩無血色|Tender, no pink|Empuk, matang rata|Malambot at luto',
+  ]);
+
+r('kabocha-nimono', 'veg', 0, 22, 'jp_veg',
+  '日式甘露煮南瓜|Simmered Kabocha Pumpkin|Labu Masak Manis Jepang|Nilagang Kalabasa ala Japan',
+  '粉甜軟糯，清雅家常|Fluffy sweet Japanese home side|Labu manis lembut ala Jepang|Matamis at malambot na kalabasa',
+  'pumpkin:350 dashi:1 soy_sauce:1.5 mirin:2 sugar:1.5 water:200',
+  [
+    'cut off 4|南瓜連皮洗淨去籽，切 4 厘米塊|Wash pumpkin, seed; cut 4 cm chunks with skin|Cuci labu, buang biji; potong 4 cm berkulit|Hugasan, alisin ang buto; hiwain 4 cm may balat|塊頭一致|Even chunks|Potongan rata|Pantay ang hiwa',
+    'simmer medLow 15|皮向下排好，加湯汁蓋蓋煮 14 分鐘|Place skin-down; add broth; cover, simmer 14 min|Susun kulit di bawah; tambah kuah; tutup 14 menit|Ilatag balat sa ibaba; sabaw; takpan 14 minuto|筷子輕易篤入|Pierced easily|Mudah ditusuk|Madaling tusukin',
+    'plate off 2|熄火靜置 3 分鐘更入味|Rest off heat 3 min to absorb glaze|Diamkan 3 menit agar bumbu meresap|Ipahinga 3 minuto para masipsip|汁亮微甜|Light glossy coat|Mengilap lembut|Makintab at matamis',
+  ]);
+
+r('clam-osuimono', 'soup', 0, 14, 'jp_soup',
+  '日式清酒蜆湯|Japanese Sake Clam Broth|Sup Kerang Sake Jepang|Sabaw ng Tulya sa Sake',
+  '清澈極鮮，十分鐘滾湯|Crystal clear umami in 10 min|Kaldu bening gurih, 10 menit|Malinaw at malinamnam, 10 minuto',
+  'clam:450 sake:3 dashi:1 soy_sauce:0.5 salt:0.5 water:750 spring_onion:1',
+  [
+    'cut off 3|蜆吐沙洗淨；蔥切幼花|Scrub purged clams; slice scallion finely|Sikat kerang bersih; iris daun bawang|Linisin ang tulya; hiwain ang sibuyas|外殼潔淨|Clean shells|Cangkang bersih|Malinis ang kabibe',
+    'simmer med 6|冷水加蜆、清酒及湯包，中火煮滾撇泡|Cold water, clams, sake, dashi; bring to boil, skim|Air dingin, kerang, sake, dashi; didihkan, buang buih|Malamig na tubig, tulya, sake, dashi; pakuluan|蜆全開口|Clams open wide|Kerang terbuka semua|Bukas lahat ng tulya',
+    'plate off 1|落半茶匙豉油及鹽，撒蔥花|Season with soy and salt; top scallion|Beri kecap dan garam; taburi daun bawang|Lagyan ng toyo at asin; budburan ng sibuyas|湯清鮮甜|Clear sweet broth|Kaldu bening gurih|Malinaw at malasa',
+  ]);
+
 export const recipes = r.list;

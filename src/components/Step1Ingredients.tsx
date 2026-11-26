@@ -317,11 +317,11 @@ export function Step1Ingredients({
 
   return (
     <div>
-      <section className="page-hero">
-        <p className="page-eyebrow">第一頁・盤點食材</p>
+      <section className="page-hero page-hero--compact">
+        <p className="page-eyebrow">第一頁・揀食材</p>
         <h1 className="page-title">屋企有咩餸？</h1>
         <p className="page-desc">
-          即場影相、上傳雪櫃相片，或者直接打字一次過輸入多樣食材，我幫你諗今晚煮乜好。
+          一按揀常見食材、影相辨識或打字輸入，30 秒幫你配好今晚餐單。
         </p>
       </section>
 

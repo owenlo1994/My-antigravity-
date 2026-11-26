@@ -163,4 +163,44 @@ r('hot-sour-soup', 'soup', 1, 20, '',
     'mix low 3|埋薄芡，淋蛋花，熄火下醋胡椒辣油|Thicken lightly; drizzle egg; off heat add vinegar, pepper, chili oil|Kentalkan; tuang telur; matikan, tambah cuka, merica, minyak cabai|Palaputin; ibuhos ang itlog; patayin, lagyan ng suka, paminta, chili oil|蛋花成絲|Egg forms ribbons|Telur jadi serat|Naging hibla ang itlog',
   ]);
 
+r('garlic-steamed-prawns', 'main:seafood', 0, 18, 'b',
+  '蒜蓉粉絲蒸大蝦|Garlic Steamed Prawns|Udang Kukus Bawang Putih|Steamed na Sugpo sa Bawang',
+  '蒜香濃郁，宴客快手|Garlicky prawns, quick showstopper|Udang bawang gurih, cepat|Mabawang na sugpo, mabilis lutuin',
+  'prawn:8 garlic:6 soy_sauce:2 sugar:1 oil:2 spring_onion:2',
+  [
+    'cut off 5|大蝦開背去腸印乾；蒜切幼蓉|Butterfly prawns, devein; mince garlic finely|Belah punggung udang; cincang halus bawang|Hatiin ang likod ng hipon; tadtarin ang bawang|蝦背平展|Prawns lie flat|Udang rata|Nakalatag ang hipon',
+    'stirfry medLow 2|油細火炒半份蒜蓉至微金，拌生蒜豉油糖|Fry half garlic pale gold; mix with raw garlic, soy, sugar|Tumis separuh bawang; campur bawang mentah, kecap, gula|Igisa ang kalahating bawang; ihalo sa hilaw, toyo, asukal|金銀蒜香|Fragrant gold-raw mix|Harum bawang campur|Mabangong bawang',
+    'steam high 6|蒜蓉鋪蝦面，水滾大火蒸 6 分鐘，撒蔥花|Spoon garlic on prawns; steam high 6 min; top scallion|Taruh bawang di udang; kukus 6 menit; taburi daun bawang|Ilagay ang bawang sa hipon; i-steam 6 minuto; sibuyas|蝦紅彈牙|Prawns red, bouncy|Udang merah kenyal|Pula at malutong',
+  ]);
+
+r('sweet-corn-pork', 'main:pork', 0, 18, 'a',
+  '粟米肉粒|Sweet Corn Pork Cubes|Tumis Babi Jagung Manis|Baboy na may Mais',
+  '茶餐廳經典，撈飯一流|HK diner classic over rice|Klasik HK untuk nasi|Klasikong ulam sa kanin',
+  'pork_collar:220 corn:1.5 egg:1 cornstarch:2 salt:0.5 sugar:1 water:120 oil:2',
+  [
+    'cut off 4|豬肉切 1 厘米粒，加鹽生粉拌勻；粟米起粒|Dice pork 1 cm, toss salt, cornstarch; strip corn|Potong babi 1 cm, bumbui; pipil jagung|Hiwain ang baboy 1 cm, timplahan; kayurin ang mais|粒粒均勻|Even dice|Dadu rata|Pantay ang hiwa',
+    'sear medHigh 4|中大火炒肉粒至轉白熟透|Stir-fry pork until white and cooked|Tumis babi hingga putih matang|Igisa ang baboy hanggang pumuti|肉粒彈嫩|Pork tender white|Babi putih empuk|Malambot ang baboy',
+    'simmer med 4|加粟米水糖滾 3 分鐘，埋芡淋蛋花|Add corn, water, sugar 3 min; thicken, drizzle egg|Tambah jagung, air, gula 3 menit; kentalkan, tuang telur|Idagdag mais, tubig, asukal 3 minuto; palaputin, itlog|汁黃濃滑|Silky golden sauce|Saus kuning lembut|Malapot at ginintuan',
+  ]);
+
+r('potato-braised-chicken', 'main:chicken', 0, 32, 'a',
+  '薯仔炆雞球|Potato Braised Chicken|Ayam Ungkep Kentang|Nilagang Manok at Patatas',
+  '薯仔吸汁，家常送飯|Tender potatoes soak rich gravy|Kentang empuk meresap saus|Malambot na patatas, malasa',
+  'chicken_thigh:300 potato:2 onion:0.5 ginger:3 oyster_sauce:2 soy_sauce:1 sugar:1 water:220 oil:1',
+  [
+    'cut off 5|雞切 3 厘米件；薯仔去皮切滾刀塊|Cut chicken 3 cm; peel and chunk potatoes|Potong ayam 3 cm; potong kentang|Hiwain ang manok 3 cm; hiwain ang patatas|大小相若|Similar chunks|Potongan serupa|Magkakasinlaki',
+    'sear medHigh 6|爆香薑洋蔥，煎雞至微金，加蠔油豉油糖|Fry ginger, onion; brown chicken; add oyster, soy, sugar|Tumis jahe, bawang; goreng ayam; tambah saus tiram, kecap|Igisa luya, sibuyas; iprito manok; oyster sauce, toyo|香氣撲鼻|Fragrant glaze|Harum saus|Mabangong sarsa',
+    'simmer medLow 18|下薯仔加水，加蓋中細火燜 18 分鐘收汁|Add potato, water; cover, simmer 18 min until thick|Tambah kentang, air; tutup 18 menit hingga kental|Idagdag patatas, tubig; takpan 18 minuto|薯軟筷子穿透|Potatoes fork-soft|Kentang empuk|Malambot ang patatas',
+  ]);
+
+r('watercress-pork-soup', 'soup', 0, 50, '',
+  '西洋菜紅蘿蔔湯|Watercress Carrot Pork Soup|Sup Selada Air Wortel Babi|Sabaw ng Watercress at Karot',
+  '清熱潤喉，香港靚湯|Cooling, sweet HK home soup|Sup manis segar ala HK|Matamis at nakakapreskong sabaw',
+  'watercress:300 lean_pork:200 carrot:1 red_dates:4 ginger:3 water:1400 salt:1',
+  [
+    'boil high 6|瘦肉切大塊飛水 3 分鐘；西洋菜洗淨|Blanch pork chunks 3 min; wash watercress|Rebus babi 3 menit; cuci selada air|Pakuluan ang baboy 3 minuto; hugasan ang watercress|無血沫|Scum removed|Buih hilang|Malinis ang baboy',
+    'simmer med 10|水大滾先下西洋菜，免變苦|Add watercress only into rolling boil|Masukkan selada air saat mendidih keras|Ilagay lang kapag kumukulong-kumulo|菜色保持鮮綠|Stays fresh green|Tetap hijau segar|Matingkad na berde',
+    'simmer low 32|加瘦肉紅蘿蔔紅棗薑，細火煲 32 分鐘下鹽|Add pork, carrot, dates, ginger; simmer 32 min; salt|Tambah babi, wortel, kurma, jahe; 32 menit; garam|Idagdag baboy, karot, dates, luya; 32 minuto; asin|湯清甜潤喉|Sweet clear broth|Kaldu manis jernih|Matamis at malinaw',
+  ]);
+
 export const recipes = r.list;

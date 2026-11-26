@@ -80,6 +80,29 @@ export function buildUserKeySets(rawIngredients = [], pantry = []) {
   return { homeKeys, inStockPantryKeys, outOfStockPantryKeys };
 }
 
+const PORK_KEYS = new Set([
+  'pork_collar', 'pork_belly', 'pork_ribs', 'pork_mince', 'pork_chop',
+  'lean_pork', 'pork_tenderloin', 'pork_bone', 'bacon', 'ham', 'sausage',
+  'chinese_sausage', 'pancetta',
+]);
+const BEEF_KEYS = new Set([
+  'beef_slice', 'beef_steak', 'beef_brisket', 'beef_mince', 'beef_shank',
+  'beef_shortrib', 'beef_tenderloin', 'beef_stock',
+]);
+
+function matchesDietaryHard(recipe, dietarySet) {
+  if (dietarySet.has('no_pork')) {
+    if (recipe.g === 'pork' || recipe.ing.some(([k]) => PORK_KEYS.has(k))) return false;
+  }
+  if (dietarySet.has('no_beef')) {
+    if (recipe.g === 'beef' || recipe.ing.some(([k]) => BEEF_KEYS.has(k))) return false;
+  }
+  if (dietarySet.has('kid_friendly') && recipe.spicy) {
+    return false;
+  }
+  return true;
+}
+
 /**
  * Select the highest-scoring curated recipe for a single menu slot.
  */
@@ -95,15 +118,23 @@ export function pickBestCuratedRecipe({
   inStockPantryKeys = new Set(),
   outOfStockPantryKeys = new Set(),
   forcedRecipeId = null,
+  dietary = [],
 } = {}) {
   if (forcedRecipeId && RECIPES_BY_ID.has(forcedRecipeId)) {
     return RECIPES_BY_ID.get(forcedRecipeId);
   }
 
+  const dietarySet = new Set(Array.isArray(dietary) ? dietary : []);
+  const effectiveSpicy = dietarySet.has('kid_friendly') ? false : Boolean(spicy);
   const targetSlot = slot === 'main1' || slot === 'main2' || slot === 'main' ? 'main' : slot;
   const strictCuisine = VALID_CUISINES.includes(requestedCuisine) ? requestedCuisine : null;
 
-  let pool = ALL_CURATED_RECIPES.filter((r) => r.slot === targetSlot && !excludeIds.has(r.id));
+  let pool = ALL_CURATED_RECIPES.filter(
+    (r) => r.slot === targetSlot && !excludeIds.has(r.id) && matchesDietaryHard(r, dietarySet)
+  );
+  if (!pool.length) {
+    pool = ALL_CURATED_RECIPES.filter((r) => r.slot === targetSlot && matchesDietaryHard(r, dietarySet));
+  }
   if (!pool.length) {
     pool = ALL_CURATED_RECIPES.filter((r) => r.slot === targetSlot);
   }
@@ -133,7 +164,6 @@ export function pickBestCuratedRecipe({
     // 4. Time budget adherence
     if (recipe.min <= timeBudget) {
       score += 45;
-      // Reward richer/slower dishes slightly when user explicitly chose 120 min
       if (timeBudget >= 120 && recipe.min >= 40) score += 12;
       if (timeBudget <= 30 && recipe.min <= 22) score += 8;
     } else {
@@ -141,10 +171,26 @@ export function pickBestCuratedRecipe({
     }
 
     // 5. Spiciness match
-    if (spicy) {
+    if (effectiveSpicy) {
       score += recipe.spicy ? 38 : -15;
     } else {
       score += !recipe.spicy ? 22 : -30;
+    }
+
+    // 5b. Dietary soft boosts
+    if (dietarySet.has('light')) {
+      const hasFry = recipe.steps.some((s) => s.a === 'fry');
+      const hasSteamOrBoil = recipe.steps.some((s) => s.a === 'steam' || s.a === 'boil');
+      const heavyFat = recipe.ing.some(([k, v]) => (k === 'oil' && v >= 4) || k === 'cream' || k === 'coconut_milk');
+      if (hasSteamOrBoil) score += 26;
+      if (hasFry || heavyFat) score -= 32;
+    }
+    if (dietarySet.has('high_protein')) {
+      if (['chicken', 'fish', 'seafood', 'beef', 'egg_tofu'].includes(recipe.g)) score += 24;
+    }
+    if (dietarySet.has('kid_friendly')) {
+      if (!recipe.spicy) score += 20;
+      if (['chicken', 'egg_tofu', 'fish'].includes(recipe.g)) score += 10;
     }
 
     // 6. Home ingredient & pantry overlap
@@ -189,6 +235,7 @@ export function getSwapRecipeForSlot({
   ingredients = [],
   pantry = [],
   servings = '2',
+  dietary = [],
 } = {}) {
   const { homeKeys, inStockPantryKeys, outOfStockPantryKeys } = buildUserKeySets(ingredients, pantry);
   const picked = pickBestCuratedRecipe({
@@ -201,6 +248,7 @@ export function getSwapRecipeForSlot({
     homeKeys,
     inStockPantryKeys,
     outOfStockPantryKeys,
+    dietary,
   });
   if (!picked) return null;
 

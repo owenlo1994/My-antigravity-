@@ -259,8 +259,18 @@ export async function generateMenuWithAI(payload, env) {
     return null;
   }
 
-  const { ingredients, pantry, mealType, dishSpecs, timeBudget, servings = '2' } = payload;
+  const { ingredients, pantry, mealType, dishSpecs, timeBudget, servings = '2', dietary = [] } = payload;
   const servingsTextZh = `${servings.replace('-', '–')} 人份`;
+  const dietaryLabels = {
+    light: '少油清淡',
+    no_pork: '免豬肉',
+    no_beef: '免牛肉',
+    high_protein: '高蛋白',
+    kid_friendly: '小朋友啱食（唔辣）',
+  };
+  const dietaryText = Array.isArray(dietary) && dietary.length
+    ? dietary.map((d) => dietaryLabels[d] || d).join('、')
+    : '無特別限制';
 
   const inStockPantry = pantry.filter((p) => p.inStock).map((p) => p.name);
   const outOfStockPantry = pantry.filter((p) => !p.inStock).map((p) => p.name);
@@ -276,6 +286,9 @@ export async function generateMenuWithAI(payload, env) {
 
 【目標份量】
 ${servingsTextZh}（所有食材重量、調味料份量、湯水量及鍋具／分批煎炒提示都要準確配合 ${servingsTextZh}！）
+
+【飲食偏好】
+${dietaryText}
 
 【屋企已有食材】
 ${ingredients.length ? ingredients.map((i) => `- ${i.name}${i.quantity ? `（${i.quantity}）` : ''}`).join('\n') : '（未提供任何食材）'}

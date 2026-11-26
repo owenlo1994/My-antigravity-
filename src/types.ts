@@ -78,11 +78,19 @@ export type StepAnim =
   | 'glaze'
   | 'plate';
 
+export type DietaryOption =
+  | 'light'
+  | 'no_pork'
+  | 'no_beef'
+  | 'high_protein'
+  | 'kid_friendly';
+
 export interface RecipeStep {
   stepNumber: number;
   instruction: string;
   heat: string;
   duration: string;
+  durationMinutes?: number;
   donenessCue: string;
   anim?: StepAnim;
 }
@@ -186,6 +194,18 @@ export const SERVINGS_OPTIONS: {
   { value: '2', label: '2 人份', hint: '預設・二人晚餐', isDefault: true },
   { value: '3-4', label: '3–4 人份', hint: '小家庭份量' },
   { value: '5-7', label: '5–7 人份', hint: '多人聚餐／大戶' },
+];
+
+export const DIETARY_OPTIONS: {
+  value: DietaryOption;
+  label: string;
+  hint: string;
+}[] = [
+  { value: 'light', label: '少油清淡', hint: '多蒸灼少油炸' },
+  { value: 'no_pork', label: '免豬肉', hint: '不含豬肉及煙肉' },
+  { value: 'no_beef', label: '免牛肉', hint: '不含牛肉及牛湯' },
+  { value: 'high_protein', label: '高蛋白', hint: '優先肉魚海鮮蛋' },
+  { value: 'kid_friendly', label: '小朋友啱食', hint: '全餐唔辣易入口' },
 ];
 
 export const TIME_OPTIONS: {
